@@ -1,0 +1,426 @@
+a<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - SkyBook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <span class="logo-icon">✈️</span>
+                <span class="logo-text">SkyBook</span>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="admin.html" class="nav-link active">Admin</a>
+            </div>
+
+            <div class="nav-auth">
+                <span id="adminDisplay" class="user-display">Admin Panel</span>
+                <button class="btn-logout" onclick="exitAdmin()">Exit Admin</button>
+            </div>
+
+            <div class="hamburger" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html" class="mobile-link">Home</a>
+        <a href="search_flights.html" class="mobile-link">Flights</a>
+        <a href="admin.html" class="mobile-link">Admin</a>
+    </div>
+
+    <!-- Admin Section -->
+    <section class="admin-section">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>🔧 Admin Control Panel</h1>
+            </div>
+
+            <!-- Tabs -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchAdminTab('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="switchAdminTab('users')">Users</button>
+                <button class="tab-btn" onclick="switchAdminTab('flights')">Flights</button>
+                <button class="tab-btn" onclick="switchAdminTab('bookings')">Bookings</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="admin-tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Users</h3>
+                        <p class="stat-number" id="totalUsers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Flights</h3>
+                        <p class="stat-number" id="totalFlights">6</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Bookings</h3>
+                        <p class="stat-number" id="totalBookings">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Revenue</h3>
+                        <p class="stat-number" id="totalRevenue">$0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="users-tab" class="admin-tab-content">
+                <div class="admin-panel">
+                    <h2>User Management</h2>
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be displayed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="noUsersMessage" class="no-data">No users found</p>
+                </div>
+            </div>
+
+            <!-- Flights Tab -->
+            <div id="flights-tab" class="admin-tab-content">
+                <div class="admin-panel">
+                    <h2>Flight Management</h2>
+                    
+                    <div class="add-flight-form">
+                        <h3>Add New Flight</h3>
+                        <form id="flightForm" class="form-inline">
+                            <input type="text" id="flightName" placeholder="Flight Name (e.g., AA101)" required>
+                            <input type="text" id="flightSource" placeholder="Source" required>
+                            <input type="date" id="flightDate" placeholder="Flight Date" required>
+                            <input type="time" id="flightDepTime" required>
+                            <input type="time" id="flightArrTime" required>
+                            <input type="text" id="flightDest" placeholder="Destination" required>
+                            <input type="number" id="flightPrice" placeholder="Price" step="0.01" required>
+                            <input type="number" id="flightSeats" placeholder="Total Seats" required>
+                            <button type="submit" class="btn-add">Add Flight</button>
+                        </form>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Flight Name</th>
+                                    <th>Date</th>
+                                    <th>Route</th>
+                                    <th>Departure</th>
+                                    <th>Arrival</th>
+                                    <th>Price</th>
+                                    <th>Seats</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flightsTableBody">
+                                <!-- Flights will be displayed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings Tab -->
+            <div id="bookings-tab" class="admin-tab-content">
+                <div class="admin-panel">
+                    <h2>Booking Management</h2>
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>User</th>
+                                    <th>Flight</th>
+                                    <th>Passengers</th>
+                                    <th>Total Price</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingsTableBody">
+                                <!-- Bookings will be displayed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="noBookingsMessage" class="no-data">No bookings found</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About SkyBook</h4>
+                <p>Your trusted platform for booking flights worldwide with ease and security.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="search_flights.html">Search Flights</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: info@skybook.com</p>
+                <p>Phone: +91 0000000003</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 SkyBook. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Sample flights
+        const defaultFlights = [
+            // Indian Cities Flights
+            { id: 1, name: 'AI101', source: 'MUMBAI', dest: 'DELHI', dep: '06:00', arr: '08:30', price: 5500, seats: 180, date: '2026-04-10' },
+            { id: 2, name: 'AI102', source: 'MUMBAI', dest: 'DELHI', dep: '10:00', arr: '12:30', price: 6200, seats: 180, date: '2026-04-10' },
+            { id: 3, name: 'UK201', source: 'MUMBAI', dest: 'BANGALORE', dep: '05:30', arr: '07:45', price: 4800, seats: 180, date: '2026-04-11' },
+            { id: 4, name: 'SG301', source: 'MUMBAI', dest: 'CHENNAI', dep: '06:00', arr: '08:15', price: 4500, seats: 180, date: '2026-04-12' },
+            { id: 5, name: 'DD101', source: 'DELHI', dest: 'MUMBAI', dep: '05:30', arr: '08:00', price: 5800, seats: 180, date: '2026-04-10' },
+            { id: 6, name: 'DD201', source: 'DELHI', dest: 'BANGALORE', dep: '06:00', arr: '09:00', price: 6500, seats: 180, date: '2026-04-11' },
+            { id: 7, name: 'BL101', source: 'BANGALORE', dest: 'MUMBAI', dep: '05:00', arr: '07:15', price: 5000, seats: 180, date: '2026-04-12' },
+            { id: 8, name: 'MA101', source: 'CHENNAI', dest: 'MUMBAI', dep: '05:30', arr: '07:45', price: 4800, seats: 180, date: '2026-04-10' },
+            // International
+            { id: 9, name: 'AA101', source: 'NEW YORK', dest: 'LOS ANGELES', dep: '08:00', arr: '11:30', price: 250, seats: 180, date: '2026-04-10' },
+            { id: 10, name: 'BA404', source: 'LONDON', dest: 'PARIS', dep: '09:00', arr: '11:15', price: 120, seats: 150, date: '2026-04-11' }
+        ];
+
+window.addEventListener('load', function() {
+    if (!isAdmin()) {
+        alert('Admin access restricted. Only admin@gmail.com can access this panel.');
+        window.location.href = 'index.html';
+        return;
+    }
+    loadAllData();
+    loadFlights();
+});
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tab + '-tab').classList.add('active');
+            event.target.classList.add('active');
+
+            if (tab === 'users') {
+                displayUsers();
+            } else if (tab === 'bookings') {
+                displayBookings();
+            }
+        }
+
+        function loadAllData() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalBookings').textContent = bookings.length;
+
+            let totalRevenue = 0;
+            bookings.forEach(b => totalRevenue += b.totalPrice);
+            document.getElementById('totalRevenue').textContent = '$' + totalRevenue;
+        }
+
+        function displayUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const tableBody = document.getElementById('usersTableBody');
+            tableBody.innerHTML = '';
+
+            if (users.length === 0) {
+                document.getElementById('noUsersMessage').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('noUsersMessage').style.display = 'none';
+
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteUser(${user.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user?')) return;
+
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            users = users.filter(u => u.id !== userId);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            displayUsers();
+            loadAllData();
+            alert('User deleted successfully!');
+        }
+
+        function loadFlights() {
+            let flights = JSON.parse(localStorage.getItem('flights') || '[]');
+            if (flights.length === 0) {
+                flights = defaultFlights;
+                localStorage.setItem('flights', JSON.stringify(flights));
+            }
+            displayFlights();
+        }
+
+        function displayFlights() {
+            const flights = JSON.parse(localStorage.getItem('flights') || '[]');
+            const tableBody = document.getElementById('flightsTableBody');
+            tableBody.innerHTML = '';
+
+            // Update flight count on dashboard
+            document.getElementById('totalFlights').textContent = flights.length;
+
+            if (flights.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="9" class="no-data" style="text-align:center;padding:20px;">No flights added yet</td></tr>';
+                return;
+            }
+
+            flights.forEach(flight => {
+                const isAdminAdded = !defaultFlights.some(d => d.name === flight.name);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${flight.name}</strong>${isAdminAdded ? ' <span style="font-size:10px;background:#22c55e;color:#fff;padding:1px 6px;border-radius:12px;">LIVE</span>' : ''}</td>
+                    <td>${flight.date || 'TBD'}</td>
+                    <td>${flight.source} → ${flight.dest}</td>
+                    <td>${flight.dep}</td>
+                    <td>${flight.arr}</td>
+                    <td>₹${flight.price.toFixed(2)}</td>
+                    <td>${flight.seats}</td>
+                    <td>${isAdminAdded ? '<span style="color:#22c55e;font-weight:bold;">✅ Visible to Users</span>' : '<span style="color:#94a3b8;">Default</span>'}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteFlight(${flight.id})">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function deleteFlight(flightId) {
+            if (!confirm('Are you sure you want to delete this flight?')) return;
+
+            let flights = JSON.parse(localStorage.getItem('flights') || '[]');
+            flights = flights.filter(f => f.id !== flightId);
+            localStorage.setItem('flights', JSON.stringify(flights));
+
+            displayFlights();
+            loadAllData();
+            alert('Flight deleted successfully!');
+        }
+
+        function displayBookings() {
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const tableBody = document.getElementById('bookingsTableBody');
+            tableBody.innerHTML = '';
+
+            if (bookings.length === 0) {
+                document.getElementById('noBookingsMessage').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('noBookingsMessage').style.display = 'none';
+
+            bookings.forEach(booking => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${booking.bookingId}</td>
+                    <td>${booking.userName}</td>
+                    <td>${booking.flightName}</td>
+                    <td>${booking.passengers.length}</td>
+                    <td>$${booking.totalPrice}</td>
+                    <td>${booking.bookingDate}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteBooking('${booking.bookingId}')">Cancel</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function deleteBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+
+            let bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            bookings = bookings.filter(b => b.bookingId !== bookingId);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            displayBookings();
+            loadAllData();
+            alert('Booking cancelled successfully!');
+        }
+
+        // Add Flight Form
+        document.getElementById('flightForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+                const newFlight = {
+                    id: Date.now(),
+                    name: document.getElementById('flightName').value,
+                    source: document.getElementById('flightSource').value.toUpperCase(),
+                    date: document.getElementById('flightDate').value,
+                    dep: document.getElementById('flightDepTime').value,
+                    arr: document.getElementById('flightArrTime').value,
+                    dest: document.getElementById('flightDest').value.toUpperCase(),
+                    price: parseFloat(document.getElementById('flightPrice').value),
+                    seats: parseInt(document.getElementById('flightSeats').value)
+                };
+
+            let flights = JSON.parse(localStorage.getItem('flights') || '[]');
+            flights.push(newFlight);
+            localStorage.setItem('flights', JSON.stringify(flights));
+
+            this.reset();
+            displayFlights();
+            loadAllData();
+
+            // Show real-time confirmation banner
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed;top:80px;right:24px;background:#22c55e;color:#fff;padding:14px 22px;border-radius:12px;box-shadow:0 4px 20px rgba(34,197,94,.4);font-weight:600;font-size:14px;z-index:9999;animation:slideIn .3s ease;';
+            banner.innerHTML = '✅ Flight <strong>' + newFlight.name + '</strong> added! Users can search & book it <strong>right now</strong>.';
+            document.body.appendChild(banner);
+            setTimeout(() => banner.remove(), 4000);
+        });
+
+        function exitAdmin() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

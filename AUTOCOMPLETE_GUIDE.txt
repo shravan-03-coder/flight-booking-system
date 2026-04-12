@@ -1,0 +1,292 @@
+================================================================================
+FLIGHT TICKET BOOKING SYSTEM - AUTOCOMPLETE FEATURE GUIDE
+================================================================================
+
+🔍 DESTINATION AUTOCOMPLETE WITH INDIAN CITIES
+================================================================================
+
+The search bar now includes autocomplete suggestions for cities. When you start
+typing, you'll see matching cities instantly!
+
+================================================================================
+HOW THE AUTOCOMPLETE WORKS
+================================================================================
+
+STEP 1: Click on "From" Field
+────────────────────────────
+- Field shows: "Search origin city..."
+- Cursor appears in input box
+- All available cities appear as suggestions
+
+STEP 2: Start Typing
+────────────────────────────
+Examples:
+
+Typing "M":
+  Suggestions show:
+  ✓ Mumbai
+  ✓ Madrid
+  ✓ Mexico City
+
+Typing "De":
+  Suggestions show:
+  ✓ Delhi
+  ✓ Denver
+
+Typing "Ban":
+  Suggestions show:
+  ✓ Bangalore
+  ✓ Bangkok
+  ✓ Barcelona
+
+Typing "Ben":
+  Suggestions show:
+  ✓ Bengaluru (alternate name for Bangalore)
+
+STEP 3: Click on Suggestion
+────────────────────────────
+- City name fills into the field
+- Dropdown closes automatically
+- Move to "To" field for destination
+
+STEP 4: Repeat for Destination
+────────────────────────────
+- Same process for destination city
+- Select any Indian or international city
+
+================================================================================
+INDIAN CITIES AVAILABLE IN AUTOCOMPLETE
+================================================================================
+
+MAJOR METROS (When you type "M", "D", "B", "H", "C"):
+  ✓ Mumbai       - "type M"
+  ✓ Delhi        - "type D"
+  ✓ Bangalore    - "type B" or "Ban"
+  ✓ Hyderabad    - "type H"
+  ✓ Chennai      - "type C"
+
+TIER 2 CITIES (Type first letters):
+  ✓ Kolkata      - "type K"
+  ✓ Pune         - "type P"
+  ✓ Ahmedabad    - "type A"
+  ✓ Jaipur       - "type J"
+  ✓ Lucknow      - "type L"
+
+TOURIST DESTINATIONS:
+  ✓ Agra         - "type Ag"
+  ✓ Varanasi     - "type V"
+  ✓ Srinagar     - "type S"
+  ✓ Amritsar     - "type Am"
+  ✓ Udaipur      - "type U"
+  ✓ Jodhpur      - "type Jo"
+
+COASTAL CITIES:
+  ✓ Kochi        - "type K"
+  ✓ Surat        - "type S"
+  ✓ Visakhapatnam - "type Vi"
+
+INTERNATIONAL CITIES:
+  ✓ London       - "type L"
+  ✓ Paris        - "type P"
+  ✓ Dubai        - "type D"
+  ✓ Singapore    - "type S"
+  ✓ Bangkok      - "type B"
+  ✓ Tokyo        - "type T"
+  ✓ New York     - "type N"
+  ✓ and more...
+
+================================================================================
+VISUAL EXAMPLE OF AUTOCOMPLETE
+================================================================================
+
+Search Screen:
+┌──────────────────────────────────────────────────────────────────┐
+│                    SEARCH FOR FLIGHTS                             │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                    │
+│  From City:                                                        │
+│  ┌─────────────────────────────────────────────┐                 │
+│  │ M                                           │  ← User types "M" │
+│  ├─────────────────────────────────────────────┤                 │
+│  │ ✓ Mumbai                                    │  ← Suggestions   │
+│  │ ✓ Madrid                                    │     appear!      │
+│  │ ✓ Mexico City                               │                 │
+│  └─────────────────────────────────────────────┘                 │
+│                                                                    │
+│  To City:                                                          │
+│  ┌─────────────────────────────────────────────┐                 │
+│  │ [Enter destination city...]                 │                 │
+│  └─────────────────────────────────────────────┘                 │
+│                                                                    │
+│  [🔍 Search Flights]  [📅 Date Picker]  [👥 Passengers]          │
+│                                                                    │
+└──────────────────────────────────────────────────────────────────┘
+
+After Clicking on "Mumbai":
+┌──────────────────────────────────────────────────────────────────┐
+│  From City:                                                        │
+│  ┌─────────────────────────────────────────────┐                 │
+│  │ Mumbai                                      │  ← Filled!      │
+│  └─────────────────────────────────────────────┘                 │
+│                                                                    │
+│  To City:                                                          │
+│  ┌─────────────────────────────────────────────┐                 │
+│  │ B                                           │  ← User types "B"│
+│  ├─────────────────────────────────────────────┤                 │
+│  │ ✓ Bangalore                                 │  ← Suggestions   │
+│  │ ✓ Bangkok                                   │     show!       │
+│  │ ✓ Barcelona                                 │                 │
+│  │ ✓ Berlin                                    │                 │
+│  └─────────────────────────────────────────────┘                 │
+│                                                                    │
+└──────────────────────────────────────────────────────────────────┘
+
+================================================================================
+TYPING TIPS FOR FASTER SEARCH
+================================================================================
+
+City Name              Quick Keys    Expected Results
+────────────────────────────────────────────────────────
+Mumbai                 "M"           Mumbai, Madrid, Mexico City
+Delhi                  "De"          Delhi
+Bangalore              "B"           Bangalore, Bangkok, Barcelona
+Hyderabad             "H"           Hyderabad, Houston, Hong Kong
+Chennai               "C"           Chennai, Chicago
+Kolkata               "K"           Kolkata
+Pune                  "P"           Pune, Paris, Philadelphia
+Ahmedabad             "A"           Ahmedabad
+Jaipur                "J"           Jaipur
+Lucknow               "L"           Lucknow, London
+Agra                  "Ag"          Agra
+Varanasi              "V"           Varanasi, Vancouver
+Amritsar              "Am"          Amritsar
+Srinagar              "Sr"          Srinagar
+Guwahati              "G"           Guwahati, Gurgaon, Ghaziabad
+Kochi                 "Ko"          Kochi
+Surat                 "Su"          Surat, Sydney
+Coimbatore            "Co"          Coimbatore
+Chandigarh            "Ch"          Chandigarh, Chicago
+London                "Lo"          London
+Paris                 "Pa"          Paris, Patna
+Dubai                 "Du"          Dubai
+Singapore             "Si"          Singapore
+Bangkok               "Ba"          Bangkok
+Tokyo                 "T"           Tokyo, Toronto, Thane
+New York              "N"           New York
+
+================================================================================
+WHAT HAPPENS WHEN YOU CLICK A CITY
+================================================================================
+
+✓ City name fills the input field automatically
+✓ Dropdown closes immediately
+✓ Focus moves to next field (for destination)
+✓ No need to type full city name
+✓ Your selection is saved
+✓ Ready to continue booking
+
+================================================================================
+FEATURES OF THE AUTOCOMPLETE
+================================================================================
+
+✓ Real-time filtering (as you type)
+✓ Case-insensitive (works with upper/lowercase)
+✓ Fast results (instant suggestions)
+✓ Beautiful dropdown styling
+✓ Click to select
+✓ Close by clicking outside
+✓ Works on mobile (touch-friendly)
+✓ Works on desktop (keyboard and mouse)
+✓ Shows all cities when field is empty
+✓ Prevents typos and invalid cities
+
+================================================================================
+TROUBLESHOOTING AUTOCOMPLETE
+================================================================================
+
+PROBLEM: Dropdown not appearing?
+SOLUTION: 
+  1. Click on the input field
+  2. Start typing (at least 1 letter)
+  3. Suggestions should appear below
+
+PROBLEM: My city is not in the list?
+SOLUTION:
+  1. Try typing different spelling
+  2. Use first 2-3 letters
+  3. Check INDIAN_CITIES_GUIDE.md for all available cities
+
+PROBLEM: Dropdown not closing after selection?
+SOLUTION:
+  1. Click elsewhere on page
+  2. Or just continue typing in next field
+  3. Dropdown will auto-close
+
+PROBLEM: City name appears but won't select?
+SOLUTION:
+  1. Make sure to CLICK on the city name
+  2. Don't just type and press Enter
+  3. Click on the green suggestion
+
+================================================================================
+BEST PRACTICES
+================================================================================
+
+1. Start typing with 1-2 letters to get suggestions
+2. Click on the suggestion (don't just type full name)
+3. If city doesn't appear, try different spelling variation
+4. For Indian cities, use English spelling (e.g., "Pune" not "पुणे")
+5. Once you select origin, move to destination field
+6. Suggestions work the same way for both fields
+
+================================================================================
+KEYBOARD SHORTCUTS (Desktop)
+================================================================================
+
+TAB       → Move to next field (after selecting)
+CLICK     → Select a suggestion
+BACKSPACE → Clear field and see suggestions again
+ESC       → Close dropdown (optional)
+
+================================================================================
+MOBILE/TOUCH TIPS
+================================================================================
+
+✓ Tap the input field to see suggestions
+✓ Tap city name to select (no special keys needed)
+✓ Full keyboard available if needed
+✓ Dropdown adjusts for small screens
+✓ All buttons are large and touch-friendly (44px+)
+
+================================================================================
+COMPLETE FLOW EXAMPLE
+================================================================================
+
+SCENARIO: Book flight from Mumbai to Bangalore
+
+Step 1: Click on "From" field
+Step 2: Type "Mum" → See "Mumbai" suggestion
+Step 3: Click on "Mumbai" → Field fills automatically
+Step 4: Click on "To" field
+Step 5: Type "Ban" → See "Bangalore" suggestion
+Step 6: Click on "Bangalore" → Field fills automatically
+Step 7: Select Date (calendar picker)
+Step 8: Select Passengers (1-9)
+Step 9: Click "Search Flights" → Results appear
+
+Total time: < 1 minute! ⚡
+
+================================================================================
+READY TO SEARCH!
+================================================================================
+
+✅ Autocomplete working
+✅ Indian cities included
+✅ International cities included
+✅ Mobile responsive
+✅ Desktop optimized
+✅ Fast and smooth
+
+Start searching flights now! 🛫
+
+================================================================================

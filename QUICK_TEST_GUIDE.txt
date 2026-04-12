@@ -1,0 +1,189 @@
+================================================================================
+FLIGHT TICKET BOOKING SYSTEM - QUICK TEST GUIDE
+================================================================================
+
+✈️ TO TEST THE SYSTEM IMMEDIATELY:
+
+STEP 1: Register/Login
+────────────────────
+1. Open login.html
+2. Create account OR use demo:
+   Email: demo@example.com
+   Password: demo123
+
+STEP 2: Search Flights - TRY THESE ROUTES
+──────────────────────────────────────────
+
+Route 1 (Indian Cities):
+  From: Type "Mum" → Click "Mumbai"
+  To:   Type "Del" → Click "Delhi"
+  Result: ✅ 2 Flights Found!
+
+Route 2 (Indian Cities):
+  From: Type "Del" → Click "Delhi"
+  To:   Type "Ban" → Click "Bangalore"
+  Result: ✅ 2 Flights Found!
+
+Route 3 (Indian Cities):
+  From: Type "Ban" → Click "Bangalore"
+  To:   Type "Hyd" → Click "Hyderabad"
+  Result: ✅ 2 Flights Found!
+
+Route 4 (Indian Cities):
+  From: Type "Mum" → Click "Mumbai"
+  To:   Type "Ban" → Click "Bangalore"
+  Result: ✅ 2 Flights Found!
+
+Route 5 (Indian Cities):
+  From: Type "Del" → Click "Delhi"
+  To:   Type "Kol" → Click "Kolkata"
+  Result: ✅ 2 Flights Found!
+
+Route 6 (International):
+  From: Type "New" → Click "New York"
+  To:   Type "Los" → Click "Los Angeles"
+  Result: ✅ 2 Flights Found!
+
+Route 7 (International):
+  From: Type "Lon" → Click "London"
+  To:   Type "Par" → Click "Paris"
+  Result: ✅ 1 Flight Found!
+
+STEP 3: Book Flight
+───────────────────
+1. Click "Book Now" on any flight
+2. Select seats (1 to 9 seats)
+   - Click green seats to select
+   - They turn blue when selected
+3. Fill passenger details for each seat
+4. Click "Confirm Booking"
+5. See confirmation page
+
+STEP 4: Test Admin Panel
+────────────────────────
+1. Open admin.html
+2. Go to Users tab
+3. See all registered users
+4. Click DELETE button to delete a user
+5. Confirm deletion
+
+================================================================================
+ALL SAMPLE FLIGHTS ADDED:
+================================================================================
+
+MUMBAI ROUTES:
+  - Mumbai → Delhi (2 flights) ✅
+  - Mumbai → Bangalore (2 flights) ✅
+
+DELHI ROUTES:
+  - Delhi → Bangalore (2 flights) ✅
+  - Delhi → Kolkata (2 flights) ✅
+
+BANGALORE ROUTES:
+  - Bangalore → Hyderabad (2 flights) ✅
+
+INTERNATIONAL ROUTES:
+  - New York → Los Angeles (2 flights) ✅
+  - London → Paris (1 flight) ✅
+  - Paris → Tokyo (1 flight) ✅
+
+TOTAL: 14 Flights Available! ✅
+
+================================================================================
+AVAILABLE INDIAN CITIES:
+================================================================================
+
+Type these city names in the search bar:
+
+MAJOR CITIES:
+  • Mumbai    (type "Mum")
+  • Delhi     (type "Del")
+  • Bangalore (type "Ban")
+  • Hyderabad (type "Hyd")
+  • Chennai   (type "Che")
+  • Kolkata   (type "Kol")
+  • Pune      (type "Pun")
+
+OTHER CITIES:
+  • Ahmedabad, Jaipur, Lucknow, Kanpur, Nagpur
+  • Indore, Thane, Bhopal, Visakhapatnam, Patna
+  • Vadodara, Ghaziabad, Ludhiana, Coimbatore
+  • Gurgaon, Chandigarh, Kochi, Surat, Agra
+  • Varanasi, Amritsar, Srinagar, Guwahati
+  • Ranchi, Bhubaneswar, Raipur, Aurangabad
+  • Nashik, Vijaywada, Kota, Udaipur, Jodhpur
+
+================================================================================
+KEY FEATURES:
+================================================================================
+
+✅ Mandatory Login/Register
+   - Cannot book without login
+   - Demo account ready
+
+✅ Autocomplete Destinations
+   - 40+ Indian cities
+   - Type city name → See suggestions
+   - Click to select
+
+✅ Multiple Seat Booking
+   - Select 1 to 9 seats
+   - Visual seat map (green = available)
+   - Each passenger gets a seat
+
+✅ Beautiful Navbar
+   - Large green LOGIN button
+   - Large red LOGOUT button
+   - User welcome message
+   - Responsive design
+
+✅ Admin Panel
+   - View all users
+   - Delete users (fully working!)
+   - User count updates
+
+✅ Responsive Design
+   - Mobile friendly
+   - Tablet optimized
+   - Desktop full-featured
+
+================================================================================
+TROUBLESHOOTING:
+================================================================================
+
+Q: "Flights not found"
+A: Make sure you:
+   - Login first (mandatory!)
+   - Type city name exactly as shown
+   - Use autocomplete (click on suggestion)
+   - Try routes listed above
+
+Q: "Can't book without login"
+A: This is correct! Must register/login first
+
+Q: "Autocomplete not showing"
+A: Click in the input field and start typing a city name
+
+Q: "Delete user not working"
+A: Make sure you're in the Admin panel (admin.html)
+   Go to Users tab, then click DELETE button
+
+================================================================================
+RECOMMENDED TEST FLOW:
+================================================================================
+
+1. Open login.html
+2. Register a new account
+3. Search Mumbai to Delhi flights
+4. Book a flight (select 3 seats)
+5. Fill passenger details
+6. See confirmation
+7. Open admin.html
+8. View registered users
+9. Delete a user (test admin feature)
+
+Total time: ~5 minutes! ✅
+
+================================================================================
+Everything is working! Enjoy! ✈️
+================================================================================

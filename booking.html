@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Flight - SkyBook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <span class="logo-icon">✈️</span>
+                <span class="logo-text">SkyBook</span>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link active">Flights</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+            </div>
+
+            <div class="nav-auth">
+                <span id="userDisplay" class="user-display"></span>
+                <button id="navLogoutBtn" class="btn-logout" onclick="handleLogout()">Logout</button>
+            </div>
+
+            <div class="hamburger" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html" class="mobile-link">Home</a>
+        <a href="search_flights.html" class="mobile-link">Flights</a>
+        <a href="admin.html" class="mobile-link">Admin</a>
+        <button onclick="handleLogout()" class="mobile-link logout-link">Logout</button>
+    </div>
+
+    <!-- Booking Section -->
+    <section class="booking-section">
+        <div class="booking-container">
+            <h1>Complete Your Booking</h1>
+
+            <!-- Flight Summary -->
+            <div class="booking-summary">
+                <h2>Flight Summary</h2>
+                <div class="summary-item">
+                    <span>Flight:</span>
+                    <span id="flightNameDisplay"></span>
+                </div>
+                <div class="summary-item">
+                    <span>Price per Person:</span>
+                    <span>$<span id="priceDisplay"></span></span>
+                </div>
+                <div class="summary-item">
+                    <span>Number of Passengers:</span>
+                    <span id="passengerCountDisplay"></span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-item total">
+                    <span>Total Price:</span>
+                    <span>$<span id="totalPriceDisplay">0</span></span>
+                </div>
+            </div>
+
+            <!-- Seat Selection -->
+            <div class="seat-selection">
+                <h2>Select Your Seats</h2>
+                <p class="seat-instruction">Click on seats to select them. You need to select <span id="seatsNeeded">1</span> seat(s)</p>
+                
+                <div class="seat-map" id="seatMap">
+                    <!-- Seats will be generated here -->
+                </div>
+
+                <div class="seat-legend">
+                    <div class="legend-item">
+                        <div class="seat-box available"></div>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="seat-box selected"></div>
+                        <span>Selected</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="seat-box booked"></div>
+                        <span>Booked</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passenger Details -->
+            <div class="passenger-details">
+                <h2>Passenger Information</h2>
+                <div id="passengerForms" class="passenger-forms">
+                    <!-- Forms will be generated here -->
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <form id="bookingForm" class="booking-form">
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="debit_card">Debit Card</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="g_pay">G Pay</option>
+                    </select>
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="termsCheckbox" required>
+                    <label for="termsCheckbox">I agree to the terms and conditions</label>
+                </div>
+
+                <button type="submit" class="btn-book-confirm">Confirm Booking</button>
+                <a href="search_flights.html" class="btn-cancel">Cancel</a>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About SkyBook</h4>
+                <p>Your trusted platform for booking flights worldwide with ease and security.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="search_flights.html">Search Flights</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: info@skybook.com</p>
+                <p>Phone: +91 0000000003</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 SkyBook. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let selectedSeats = [];
+        let passengerCount = 1;
+
+        window.addEventListener('load', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                alert('Please login to book a flight');
+                window.location.href = 'login.html';
+                return;
+            }
+            updateUserDisplay();
+
+            const bookingData = JSON.parse(sessionStorage.getItem('bookingData'));
+            if (!bookingData) {
+                window.location.href = 'search_flights.html';
+                return;
+            }
+
+            passengerCount = bookingData.passengers;
+            document.getElementById('flightNameDisplay').textContent = bookingData.flightName;
+            document.getElementById('priceDisplay').textContent = bookingData.price;
+            document.getElementById('passengerCountDisplay').textContent = passengerCount;
+            document.getElementById('seatsNeeded').textContent = passengerCount;
+            updateTotalPrice(bookingData.price);
+
+            generateSeats();
+            generatePassengerForms();
+        });
+
+        function generateSeats() {
+            const seatMap = document.getElementById('seatMap');
+            seatMap.innerHTML = '';
+
+            const rows = 8;
+            const seatsPerRow = 6;
+            const bookedSeats = [3, 8, 15, 20, 27, 32, 35, 42];
+
+            for (let i = 1; i <= rows * seatsPerRow; i++) {
+                const seat = document.createElement('button');
+                seat.type = 'button';
+                seat.className = 'seat available';
+                seat.textContent = i;
+                seat.dataset.seatNumber = i;
+
+                if (bookedSeats.includes(i)) {
+                    seat.classList.remove('available');
+                    seat.classList.add('booked');
+                    seat.disabled = true;
+                } else {
+                    seat.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        toggleSeat(i, this);
+                    });
+                }
+
+                seatMap.appendChild(seat);
+            }
+        }
+
+        function toggleSeat(seatNumber, element) {
+            if (element.classList.contains('booked')) return;
+
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                selectedSeats = selectedSeats.filter(s => s !== seatNumber);
+            } else {
+                if (selectedSeats.length < passengerCount) {
+                    element.classList.add('selected');
+                    selectedSeats.push(seatNumber);
+                } else {
+                    alert(`You need to select exactly ${passengerCount} seat(s)`);
+                }
+            }
+        }
+
+        function generatePassengerForms() {
+            const formsContainer = document.getElementById('passengerForms');
+            formsContainer.innerHTML = '';
+
+            for (let i = 1; i <= passengerCount; i++) {
+                const form = document.createElement('div');
+                form.className = 'passenger-form';
+                form.innerHTML = `
+                    <h3>Passenger ${i}</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="passengerName${i}">Full Name</label>
+                            <input type="text" id="passengerName${i}" placeholder="Full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="passengerEmail${i}">Email</label>
+                            <input type="email" id="passengerEmail${i}" placeholder="Email address" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="passengerPhone${i}">Phone Number</label>
+                        <input type="tel" id="passengerPhone${i}" placeholder="Phone number" required>
+                    </div>
+                `;
+                formsContainer.appendChild(form);
+            }
+        }
+
+        function updateTotalPrice(pricePerPerson) {
+            const total = pricePerPerson * passengerCount;
+            document.getElementById('totalPriceDisplay').textContent = total;
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (selectedSeats.length !== passengerCount) {
+                alert(`Please select exactly ${passengerCount} seat(s)`);
+                return;
+            }
+
+            const passengers = [];
+            for (let i = 1; i <= passengerCount; i++) {
+                const name = document.getElementById('passengerName' + i).value.trim();
+                const email = document.getElementById('passengerEmail' + i).value.trim();
+                const phone = document.getElementById('passengerPhone' + i).value.trim();
+
+                if (!name || !email || !phone) {
+                    alert(`Please fill all details for Passenger ${i}`);
+                    return;
+                }
+
+                passengers.push({
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    seat: selectedSeats[i - 1]
+                });
+            }
+
+            const bookingData = JSON.parse(sessionStorage.getItem('bookingData'));
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+            const booking = {
+                bookingId: 'BK' + Date.now(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                flightName: bookingData.flightName,
+                price: bookingData.price,
+                totalPrice: bookingData.price * passengerCount,
+                passengers: passengers,
+                seats: selectedSeats,
+                paymentMethod: document.getElementById('paymentMethod').value,
+                bookingDate: new Date().toLocaleString()
+            };
+
+            // Save booking
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            sessionStorage.setItem('currentBooking', JSON.stringify(booking));
+            window.location.href = 'confirmation.html';
+        });
+    </script>
+</body>
+</html>

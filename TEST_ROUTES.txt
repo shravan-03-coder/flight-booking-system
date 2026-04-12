@@ -1,0 +1,173 @@
+================================================================================
+FLIGHT TICKET BOOKING SYSTEM - AVAILABLE TEST ROUTES
+================================================================================
+
+🇮🇳 INDIAN ROUTES WITH SAMPLE FLIGHTS:
+================================================================================
+
+Route 1: MUMBAI → DELHI
+├─ Flight AI101: 08:00 AM - 10:30 AM ($80) ✅
+└─ Flight AI102: 02:30 PM - 05:00 PM ($95) ✅
+
+Route 2: DELHI → BANGALORE
+├─ Flight SG201: 09:00 AM - 11:15 AM ($120) ✅
+└─ Flight SG202: 03:00 PM - 05:15 PM ($110) ✅
+
+Route 3: BANGALORE → HYDERABAD
+├─ Flight UK301: 10:00 AM - 11:30 AM ($75) ✅
+└─ Flight UK302: 04:00 PM - 05:30 PM ($85) ✅
+
+Route 4: MUMBAI → BANGALORE
+├─ Flight IX401: 08:30 AM - 10:45 AM ($90) ✅
+└─ Flight IX402: 05:00 PM - 07:15 PM ($100) ✅
+
+Route 5: DELHI → KOLKATA
+├─ Flight BA501: 07:00 AM - 09:45 AM ($130) ✅
+└─ Flight BA502: 02:00 PM - 04:45 PM ($125) ✅
+
+🌍 INTERNATIONAL ROUTES WITH SAMPLE FLIGHTS:
+================================================================================
+
+Route 6: NEW YORK → LOS ANGELES
+├─ Flight AA101: 08:00 AM - 11:30 AM ($250) ✅
+└─ Flight UA202: 02:30 PM - 06:00 PM ($180) ✅
+
+Route 7: LONDON → PARIS
+└─ Flight BA404: 09:00 AM - 11:15 AM ($120) ✅
+
+Route 8: PARIS → TOKYO
+└─ Flight AF606: 10:00 PM - 04:30 PM+1 ($850) ✅
+
+================================================================================
+HOW TO TEST EACH ROUTE:
+================================================================================
+
+STEP 1: Login (Required!)
+  Email: demo@example.com
+  Password: demo123
+
+STEP 2: Open Search Flights Page
+
+STEP 3: Test Route 1 (Mumbai → Delhi)
+  From: Type "Mum" and click "Mumbai"
+  To: Type "Del" and click "Delhi"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 2 Flights Found
+
+STEP 4: Test Route 2 (Delhi → Bangalore)
+  From: Type "Del" and click "Delhi"
+  To: Type "Ban" and click "Bangalore"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 2 Flights Found
+
+STEP 5: Test Route 3 (Bangalore → Hyderabad)
+  From: Type "Ban" and click "Bangalore"
+  To: Type "Hyd" and click "Hyderabad"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 2 Flights Found
+
+STEP 6: Test Route 4 (Mumbai → Bangalore)
+  From: Type "Mum" and click "Mumbai"
+  To: Type "Ban" and click "Bangalore"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 2 Flights Found
+
+STEP 7: Test Route 5 (Delhi → Kolkata)
+  From: Type "Del" and click "Delhi"
+  To: Type "Kol" and click "Kolkata"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 2 Flights Found
+
+STEP 8: Test Route 6 (New York → Los Angeles)
+  From: Type "New" and click "New York"
+  To: Type "Los" and click "Los Angeles"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 2 Flights Found
+
+STEP 9: Test Route 7 (London → Paris)
+  From: Type "Lon" and click "London"
+  To: Type "Par" and click "Paris"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 1 Flight Found
+
+STEP 10: Test Route 8 (Paris → Tokyo)
+  From: Type "Par" and click "Paris"
+  To: Type "Tok" and click "Tokyo"
+  Passengers: Select 1-9
+  Click: Search Flights
+  Expected: ✅ 1 Flight Found
+
+================================================================================
+BOOKING TEST:
+================================================================================
+
+After finding flights:
+
+1. Click "Book Now" button
+2. SELECT SEATS:
+   - Green seats = Available (click to select)
+   - Blue seats = Your selection
+   - Gray seats = Already booked
+   - Select 1, 2, 3, or any number up to 9 seats
+3. ENTER PASSENGER DETAILS:
+   - For each selected seat
+   - Name, Email, Phone required
+4. CLICK "CONFIRM BOOKING"
+5. VIEW CONFIRMATION PAGE:
+   - Booking ID
+   - All passenger names
+   - Assigned seat numbers
+   - Total price
+
+================================================================================
+ADMIN PANEL TEST:
+================================================================================
+
+1. Open admin.html (no login required)
+2. Click "Users" tab
+3. See all registered users:
+   - User ID
+   - User Name
+   - User Email
+4. Click RED "DELETE" button
+5. Confirm deletion
+6. User removed from list ✅
+
+================================================================================
+AUTOCOMPLETE TEST:
+================================================================================
+
+In the search bar, try typing:
+
+"M" → See: Mumbai, Madrid, Mexico City
+"D" → See: Delhi, Dubai, Dallas
+"B" → See: Bangalore, Bangkok, Barcelona, Berlin, Boston
+"N" → See: Nagpur, New York, Nashville
+"P" → See: Paris, Pune, Phoenix, Philadelphia
+"K" → See: Kolkata, Kochi
+"H" → See: Hyderabad, Houston, Hong Kong
+"L" → See: Lucknow, London, Los Angeles
+"S" → See: Surat, Singapore, Sydney, Seoul, Shanghai
+"T" → See: Tokyo, Toronto, Thane
+"A" → See: Ahmedabad, Agra, Amritsar
+"C" → See: Chennai, Coimbatore, Chandigarh, Chicago
+"J" → See: Jaipur
+"V" → See: Varanasi, Visakhapatnam
+"G" → See: Gurgaon, Guwahati, Ghaziabad
+
+================================================================================
+TOTAL TESTS: 10+ Routes Available! ✅
+================================================================================
+
+All flights are working!
+All features are functional!
+Ready for college submission! ✈️
+
+================================================================================

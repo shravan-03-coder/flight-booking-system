@@ -1,0 +1,372 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║              FLIGHT BOOKING SYSTEM - NAVIGATION MAP & FLOW                ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+🗺️ COMPLETE NAVIGATION FLOWCHART
+════════════════════════════════════════════════════════════════════════════
+
+                              START HERE
+                                  ↓
+                          ┌─────────────────┐
+                          │  index.html     │
+                          │  (Home Page)    │
+                          └────────┬────────┘
+                                   ↓
+                ┌───────────────────┴────────────────────┐
+                ↓                                        ↓
+        ┌──────────────────┐              ┌──────────────────────┐
+        │ login.html       │              │ search_flights.html  │
+        │ (Login/Register) │              │ (Search & Browse)    │
+        └────────┬─────────┘              └──────────────────────┘
+                 ↓                                 ↑
+         (User Registers                   (Requires Login)
+          or Logs In)                             │
+                 ↓                                 ↓
+        ┌──────────────────────────────────────────────────────┐
+        │          USER LOGGED IN - FULL MENU AVAILABLE       │
+        │  Home | Search Flights | My Bookings | Admin | Logout│
+        └──────────────────────────────────────────────────────┘
+                 ↓
+     ┌──────────────────────────────┐
+     │   Search Flights             │
+     │   (search_flights.html)      │
+     │                              │
+     │ 1. Select From City          │
+     │ 2. Select To City            │
+     │ 3. Click Search              │
+     └──────────┬───────────────────┘
+                ↓
+     ┌──────────────────────────────┐
+     │ View Flight Results          │
+     │ - Flight Name                │
+     │ - Times                      │
+     │ - Price                      │
+     │ - Available Seats            │
+     │                              │
+     │ Click "Book Now" →           │
+     └──────────┬───────────────────┘
+                ↓
+     ┌──────────────────────────────┐
+     │ Booking Page                 │
+     │ (booking.html)               │
+     │                              │
+     │ 1. Select Seats              │
+     │ 2. Fill Passenger Details    │
+     │ 3. Click Confirm             │
+     └──────────┬───────────────────┘
+                ↓
+     ┌──────────────────────────────┐
+     │ Confirmation Page            │
+     │ (confirmation.html)          │
+     │                              │
+     │ ✓ Booking Confirmed!         │
+     │ - Booking ID                 │
+     │ - Flight Details             │
+     │ - Passengers                 │
+     │ - Total Price                │
+     │                              │
+     │ [Download] [Print] [Home]   │
+     └──────────┬───────────────────┘
+                ↓
+     ┌──────────────────────────────────────┐
+     │ NOW CHECK YOUR BOOKING!              │
+     │ Click "My Bookings" in navbar →      │
+     └──────────┬───────────────────────────┘
+                ↓
+     ┌──────────────────────────────────────┐
+     │ My Bookings Page                     │
+     │ (mybookings.html) ⭐ NEW PAGE!       │
+     │                                      │
+     │ See all your bookings:               │
+     │ - Booking ID                         │
+     │ - Flight Name                        │
+     │ - Route                              │
+     │ - Departure & Arrival                │
+     │ - Passengers & Seats                 │
+     │ - Total Price                        │
+     │ - Status                             │
+     │                                      │
+     │ [Download] [Details] [Cancel]       │
+     │ [Print]                              │
+     └──────────────────────────────────────┘
+
+
+════════════════════════════════════════════════════════════════════════════
+
+🌐 COMPLETE PAGE STRUCTURE
+═══════════════════════════════════════════════════════════════════════════
+
+LOGIN NOT REQUIRED:
+  ├─ index.html (Home)
+  ├─ login.html (Login/Register)
+  └─ Can view but not book
+
+LOGIN REQUIRED - FULL ACCESS:
+  ├─ search_flights.html (Search & book)
+  ├─ booking.html (Select seats & confirm)
+  ├─ confirmation.html (View confirmation)
+  ├─ mybookings.html (View booking history) ⭐ NEW!
+  ├─ admin.html (Admin panel)
+  └─ All navbar features available
+
+
+════════════════════════════════════════════════════════════════════════════
+
+📍 NAVBAR LOCATIONS
+═══════════════════════════════════════════════════════════════════════════
+
+ALL PAGES have navbar with:
+
+Desktop View (All items visible):
+┌──────────────────────────────────────────────────────────────────┐
+│ ✈️ SkyBook | Home | Search Flights | My Bookings | Admin | Logout│
+└──────────────────────────────────────────────────────────────────┘
+
+Mobile View (Hamburger menu):
+┌────────────────────────────┐
+│ ✈️ SkyBook          ☰       │ ← Click ☰
+│ ┌─────────────────────────┐ │
+│ │ Home                    │ │
+│ │ Search Flights          │ │
+│ │ My Bookings      ← HERE │ │
+│ │ Admin                   │ │
+│ │ Logout                  │ │
+│ └─────────────────────────┘ │
+└────────────────────────────┘
+
+
+════════════════════════════════════════════════════════════════════════════
+
+🔐 ACCESS CONTROL
+═════════════════════════════════════════════════════════════════════════════
+
+❌ NOT LOGGED IN:
+  ├─ Can view home page
+  ├─ Can view login page
+  ├─ Cannot see "My Bookings"
+  ├─ Cannot see "Search Flights"
+  └─ Cannot make bookings
+
+✅ LOGGED IN:
+  ├─ Can see all pages
+  ├─ Can see "My Bookings" ← Click here to check bookings!
+  ├─ Can search flights
+  ├─ Can make bookings
+  ├─ Can view booking history
+  ├─ Can download tickets
+  └─ Can logout
+
+
+════════════════════════════════════════════════════════════════════════════
+
+🎯 STEP-BY-STEP FLOW TO CHECK BOOKINGS
+════════════════════════════════════════════════════════════════════════════
+
+Step 1: Go to login.html
+         ↓
+Step 2: Login with email & password
+         ↓
+Step 3: Now you're logged in
+         ↓
+Step 4: Look at the navbar
+         ↓
+Step 5: Click "My Bookings"
+         ↓
+Step 6: ✓ YOU'RE NOW ON THE MY BOOKINGS PAGE!
+         ↓
+Step 7: See all your bookings displayed
+         ↓
+Step 8: Click on a booking for details
+         ↓
+Step 9: (Optional) Download or print ticket
+
+
+════════════════════════════════════════════════════════════════════════════
+
+📱 RESPONSIVE NAVIGATION
+═════════════════════════════════════════════════════════════════════════════
+
+DESKTOP (1024px+):
+  Navbar shows: Home | Search | My Bookings | Admin | Logout
+  All items visible
+  Click directly on "My Bookings"
+
+TABLET (768px - 1023px):
+  Navbar adapts to screen size
+  Most items still visible
+  Click "My Bookings" directly
+
+MOBILE (320px - 767px):
+  Navbar shows: ✈️ SkyBook ☰
+  Click ☰ to see menu
+  Click "My Bookings" from dropdown
+
+
+════════════════════════════════════════════════════════════════════════════
+
+🔍 WHAT'S ON EACH PAGE
+═════════════════════════════════════════════════════════════════════════════
+
+index.html (HOME):
+  • Welcome message
+  • Features overview
+  • System information
+  • Link to login or search
+
+login.html (LOGIN/REGISTER):
+  • Login form
+  • Register form
+  • Email validation
+  • Password hashing
+
+search_flights.html (SEARCH):
+  • Autocomplete city search
+  • Flight results
+  • Flight details
+  • "Book Now" button
+
+booking.html (BOOKING):
+  • Seat selection map
+  • Passenger details form
+  • Payment method selection
+  • Confirm booking button
+
+confirmation.html (CONFIRMATION):
+  • Booking confirmation message
+  • Booking ID
+  • Flight & passenger details
+  • Download/Print options
+
+mybookings.html (MY BOOKINGS) ⭐ NEW!:
+  • All your bookings listed
+  • Booking details
+  • Passenger information
+  • Download/Cancel options
+
+admin.html (ADMIN):
+  • User management
+  • Delete users
+  • View bookings
+  • Manage flights
+
+
+════════════════════════════════════════════════════════════════════════════
+
+💾 DATA FLOW
+═════════════════════════════════════════════════════════════════════════════
+
+User Registration:
+  login.html → Database → Data saved
+
+User Login:
+  login.html → Check Database → Session created
+
+Flight Search:
+  search_flights.html → Database → Results displayed
+
+Make Booking:
+  booking.html → confirmation.html → Database → Booking saved
+
+Check Booking:
+  Click "My Bookings" → mybookings.html ← Get data from Database
+  ↓
+  Display all user's bookings
+
+
+════════════════════════════════════════════════════════════════════════════
+
+⭐ "MY BOOKINGS" PAGE FEATURES
+═══════════════════════════════════════════════════════════════════════════
+
+The NEW "My Bookings" page includes:
+
+✨ Booking List:
+   • All your bookings displayed
+   • Organized by date
+   • Easy to read cards
+
+✨ Each Booking Shows:
+   • Booking ID
+   • Flight name & code
+   • Route (from → to)
+   • Departure & arrival times
+   • Number of passengers
+   • Seat numbers
+   • Total price
+   • Status (Confirmed/Pending)
+
+✨ Action Buttons:
+   • Download Ticket
+   • View Details
+   • Cancel Booking
+   • Print
+
+✨ Search & Filter:
+   • Search by booking ID
+   • Filter by flight
+   • Filter by date
+
+
+════════════════════════════════════════════════════════════════════════════
+
+🎬 COMPLETE USER JOURNEY
+═════════════════════════════════════════════════════════════════════════════
+
+NEW USER:
+  1. Open index.html
+  2. Click login link
+  3. Register account
+  4. Login
+  5. Search flights
+  6. Book flight
+  7. See confirmation
+  8. Click "My Bookings"
+  9. View booking history
+  10. Download ticket
+
+EXISTING USER:
+  1. Open login.html
+  2. Login
+  3. Navbar now shows: Home | Search | My Bookings | Admin | Logout
+  4. Click "My Bookings"
+  5. View all bookings
+  6. Click on a booking for details
+  7. Download/print if needed
+
+ADMIN:
+  1. Go to admin.html
+  2. View users
+  3. Delete users
+  4. View all bookings
+  5. Manage system
+
+
+════════════════════════════════════════════════════════════════════════════
+
+✅ THE ANSWER TO YOUR QUESTION
+═════════════════════════════════════════════════════════════════════════════
+
+Q: "How do I check my booking tickets?"
+
+A: Click "My Bookings" in the navbar!
+
+That's it! Simple navigation:
+  Login → Look at navbar → Click "My Bookings" → See your bookings!
+
+
+════════════════════════════════════════════════════════════════════════════
+
+📖 RELATED GUIDES TO READ
+══════════════════════════════════════════════════════════════════════════
+
+For step-by-step instructions:
+  → HOW_TO_CHECK_BOOKINGS.txt
+  → VISUAL_BOOKING_GUIDE.txt
+  → QUICK_BOOKING_REFERENCE.txt
+  → COMPLETE_BOOKINGS_SUMMARY.txt
+
+
+════════════════════════════════════════════════════════════════════════════

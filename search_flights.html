@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Flights - SkyBook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <span class="logo-icon">✈️</span>
+                <span class="logo-text">SkyBook</span>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link active">Flights</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+            </div>
+
+            <div class="nav-auth">
+                <span id="userDisplay" class="user-display"></span>
+                <button id="navLogoutBtn" class="btn-logout" style="display: none;" onclick="handleLogout()">Logout</button>
+                <a href="login.html" id="navLoginBtn" class="btn-primary-nav" style="display: none;">Login / Register</a>
+            </div>
+
+            <div class="hamburger" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html" class="mobile-link">Home</a>
+        <a href="search_flights.html" class="mobile-link">Flights</a>
+        <a href="admin.html" class="mobile-link">Admin</a>
+        <button onclick="handleLogout()" class="mobile-link logout-link">Logout</button>
+    </div>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <h1>Find Your Perfect Flight</h1>
+        
+        <div class="search-form-container">
+            <form id="searchForm" class="search-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="source">From</label>
+                        <div class="autocomplete-wrapper">
+                            <input type="text" id="source" placeholder="Departure city" autocomplete="off" required>
+                            <ul id="sourceDropdown" class="dropdown-list" style="display: none;"></ul>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">To</label>
+                        <div class="autocomplete-wrapper">
+                            <input type="text" id="destination" placeholder="Arrival city" autocomplete="off" required>
+                            <ul id="destinationDropdown" class="dropdown-list" style="display: none;"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="departureDate">Departure Date</label>
+                        <input type="date" id="departureDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="passengers">Number of Passengers</label>
+                        <input type="number" id="passengers" min="1" max="9" value="1" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-search">Search Flights</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section">
+        <div id="loadingMessage" class="loading-message" style="display: none;">
+            <div class="spinner"></div>
+            <p>Searching for flights...</p>
+        </div>
+
+        <div id="noResultsMessage" class="no-results" style="display: none;">
+            <p>No flights found. Try different search criteria.</p>
+        </div>
+
+        <div id="resultsContent" style="display: none;">
+            <h2>Available Flights</h2>
+            <div id="flightsList" class="flights-list">
+                <!-- Flights will be populated here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About SkyBook</h4>
+                <p>Your trusted platform for booking flights worldwide with ease and security.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="search_flights.html">Search Flights</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: info@skybook.com</p>
+                <p>Phone: +91 0000000003</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 SkyBook. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Check authentication
+        window.addEventListener('load', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                alert('Please login to search flights');
+                window.location.href = 'login.html';
+                return;
+            }
+            updateUserDisplay();
+        });
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('departureDate').setAttribute('min', today);
+
+        // Sample flights data - INCLUDES INDIAN CITIES!
+        const sampleFlights = [
+            // MORE INDIAN ROUTES
+            {
+                flight_id: 1,
+                flight_name: 'AI101',
+                source: 'MUMBAI',
+                destination: 'DELHI',
+                departure_time: '06:00 AM',
+                arrival_time: '08:30 AM',
+                price: 5500,
+                available_seats: 20,
+                duration: '2h 30m',
+                date: '2026-04-10'
+            },
+            {
+                flight_id: 2,
+                flight_name: 'AI102',
+                source: 'MUMBAI',
+                destination: 'DELHI',
+                departure_time: '10:00 AM',
+                arrival_time: '12:30 PM',
+                price: 6200,
+                available_seats: 15,
+                duration: '2h 30m',
+                date: '2026-04-10'
+            },
+            {
+                flight_id: 3,
+                flight_name: 'UK201',
+                source: 'MUMBAI',
+                destination: 'BANGALORE',
+                departure_time: '05:30 AM',
+                arrival_time: '07:45 AM',
+                price: 4800,
+                available_seats: 18,
+                duration: '2h 15m',
+                date: '2026-04-11'
+            },
+            {
+                flight_id: 4,
+                flight_name: 'SG301',
+                source: 'MUMBAI',
+                destination: 'CHENNAI',
+                departure_time: '06:00 AM',
+                arrival_time: '08:15 AM',
+                price: 4500,
+                available_seats: 25,
+                duration: '2h 15m',
+                date: '2026-04-12'
+            },
+            {
+                flight_id: 5,
+                flight_name: 'DD101',
+                source: 'DELHI',
+                destination: 'MUMBAI',
+                departure_time: '05:30 AM',
+                arrival_time: '08:00 AM',
+                price: 5800,
+                available_seats: 16,
+                duration: '2h 30m',
+                date: '2026-04-10'
+            },
+            {
+                flight_id: 6,
+                flight_name: 'DD201',
+                source: 'DELHI',
+                destination: 'BANGALORE',
+                departure_time: '06:00 AM',
+                arrival_time: '09:00 AM',
+                price: 6500,
+                available_seats: 12,
+                duration: '3h',
+                date: '2026-04-11'
+            },
+            {
+                flight_id: 7,
+                flight_name: 'BL101',
+                source: 'BANGALORE',
+                destination: 'MUMBAI',
+                departure_time: '05:00 AM',
+                arrival_time: '07:15 AM',
+                price: 5000,
+                available_seats: 20,
+                duration: '2h 15m',
+                date: '2026-04-12'
+            },
+            {
+                flight_id: 8,
+                flight_name: 'MA101',
+                source: 'CHENNAI',
+                destination: 'MUMBAI',
+                departure_time: '05:30 AM',
+                arrival_time: '07:45 AM',
+                price: 4800,
+                available_seats: 14,
+                duration: '2h 15m',
+                date: '2026-04-10'
+            },
+            {
+                flight_id: 9,
+                flight_name: '6E101',
+                source: 'KOLKATA',
+                destination: 'DELHI',
+                departure_time: '06:00 AM',
+                arrival_time: '08:15 AM',
+                price: 5000,
+                available_seats: 17,
+                duration: '2h 15m',
+                date: '2026-04-11'
+            },
+            {
+                flight_id: 10,
+                flight_name: 'HG101',
+                source: 'HYDERABAD',
+                destination: 'MUMBAI',
+                departure_time: '05:30 AM',
+                arrival_time: '07:15 AM',
+                price: 4000,
+                available_seats: 11,
+                duration: '1h 45m',
+                date: '2026-04-12'
+            },
+            {
+                flight_id: 11,
+                flight_name: 'JP101',
+                source: 'JAIPUR',
+                destination: 'DELHI',
+                departure_time: '07:00 AM',
+                arrival_time: '08:00 AM',
+                price: 2800,
+                available_seats: 25,
+                duration: '1h',
+                date: '2026-04-10'
+            },
+            {
+                flight_id: 12,
+                flight_name: 'PUNE-DEL',
+                source: 'PUNE',
+                destination: 'DELHI',
+                departure_time: '06:00 AM',
+                arrival_time: '08:15 AM',
+                price: 4800,
+                available_seats: 18,
+                duration: '2h 15m',
+                date: '2026-04-11'
+            },
+            // International
+            {
+                flight_id: 13,
+                flight_name: 'AA101',
+                source: 'NEW YORK',
+                destination: 'LOS ANGELES',
+                departure_time: '08:00 AM',
+                arrival_time: '11:30 AM',
+                price: 250,
+                available_seats: 15,
+                duration: '3h 30m',
+                date: '2026-04-10'
+            },
+            {
+                flight_id: 14,
+                flight_name: 'BA404',
+                source: 'LONDON',
+                destination: 'PARIS',
+                departure_time: '09:00 AM',
+                arrival_time: '11:15 AM',
+                price: 120,
+                available_seats: 20,
+                duration: '2h 15m',
+                date: '2026-04-11'
+            },
+            {
+                flight_id: 15,
+                flight_name: 'AF606',
+                source: 'PARIS',
+                destination: 'TOKYO',
+                departure_time: '10:00 PM',
+                arrival_time: '04:30 PM+1',
+                price: 850,
+                available_seats: 10,
+                duration: '12h 30m',
+                date: '2026-04-12'
+            },
+            {
+                flight_id: 16,
+                flight_name: 'AA101',
+                source: 'NEW YORK',
+                destination: 'LOS ANGELES',
+                departure_time: '08:00 AM',
+                arrival_time: '11:30 AM',
+                price: 250,
+                available_seats: 15,
+                duration: '3h 30m',
+                date: '2026-04-10'
+            },
+            {
+                flight_id: 17,
+                flight_name: 'UA202',
+                source: 'NEW YORK',
+                destination: 'LOS ANGELES',
+                departure_time: '02:30 PM',
+                arrival_time: '06:00 PM',
+                price: 180,
+                available_seats: 8,
+                duration: '3h 30m',
+                date: '2026-04-11'
+            },
+            {
+                flight_id: 18,
+                flight_name: 'QF001',
+                source: 'SYDNEY',
+                destination: 'SINGAPORE',
+                departure_time: '07:00 AM',
+                arrival_time: '12:30 PM',
+                price: 650,
+                available_seats: 22,
+                duration: '8h 30m',
+                date: '2026-04-12'
+            }
+        ];
+
+        // Helper: convert admin localStorage flight to search-page format
+        function adminFlightToSearchFlight(f, index) {
+            // Calculate a rough duration string from dep/arr times
+            function calcDuration(dep, arr) {
+                try {
+                    const [dh, dm] = dep.split(':').map(Number);
+                    const [ah, am] = arr.split(':').map(Number);
+                    let mins = (ah * 60 + am) - (dh * 60 + dm);
+                    if (mins < 0) mins += 24 * 60;
+                    const h = Math.floor(mins / 60);
+                    const m = mins % 60;
+                    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+                } catch(e) { return 'N/A'; }
+            }
+            function to12h(t) {
+                try {
+                    const [h, m] = t.split(':').map(Number);
+                    const suffix = h >= 12 ? 'PM' : 'AM';
+                    const hour = h % 12 || 12;
+                    return `${hour}:${String(m).padStart(2,'0')} ${suffix}`;
+                } catch(e) { return t; }
+            }
+            return {
+                flight_id: f.id || (90000 + index),
+                flight_name: f.name,
+                source: (f.source || '').toUpperCase(),
+                destination: (f.dest || '').toUpperCase(),
+                departure_time: to12h(f.dep),
+                arrival_time: to12h(f.arr),
+                price: f.price,
+                available_seats: f.seats,
+                duration: calcDuration(f.dep, f.arr),
+                date: f.date || '',
+                isAdminAdded: true
+            };
+        }
+
+        // Merge sampleFlights with admin-added flights from localStorage
+        function getAllFlights() {
+            const adminFlights = JSON.parse(localStorage.getItem('flights') || '[]');
+            // Convert admin-added flights that are NOT in sampleFlights (by name)
+            const sampleNames = new Set(sampleFlights.map(f => f.flight_name.toUpperCase()));
+            const extraFlights = adminFlights
+                .filter(f => !sampleNames.has((f.name || '').toUpperCase()))
+                .map((f, i) => adminFlightToSearchFlight(f, i));
+            return [...sampleFlights, ...extraFlights];
+        }
+
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const source = document.getElementById('source').value.toUpperCase();
+            const destination = document.getElementById('destination').value.toUpperCase();
+            const passengers = parseInt(document.getElementById('passengers').value);
+
+            const loadingMessage = document.getElementById('loadingMessage');
+            const resultsContent = document.getElementById('resultsContent');
+            const noResultsMessage = document.getElementById('noResultsMessage');
+            const flightsList = document.getElementById('flightsList');
+
+            loadingMessage.style.display = 'block';
+            resultsContent.style.display = 'none';
+            noResultsMessage.style.display = 'none';
+
+            // Merge sample flights + admin-added flights in real time
+            setTimeout(() => {
+                const allFlights = getAllFlights();
+                const filteredFlights = allFlights.filter(flight =>
+                    flight.source === source && flight.destination === destination
+                );
+
+                loadingMessage.style.display = 'none';
+
+                if (filteredFlights.length > 0) {
+                    flightsList.innerHTML = '';
+                    filteredFlights.forEach(flight => {
+                        const isNew = flight.isAdminAdded;
+                        const flightCard = document.createElement('div');
+                        flightCard.className = 'flight-card';
+                        flightCard.innerHTML = `
+                            <div class="flight-header">
+                                <div class="flight-info-main">
+                                    <h3>${flight.flight_name}${isNew ? ' <span style="font-size:11px;background:#22c55e;color:#fff;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;">NEW</span>' : ''}</h3>
+                                    <p class="flight-route">${flight.source} → ${flight.destination}</p>
+                                    ${flight.date ? `<p style="font-size:12px;color:#94a3b8;margin-top:2px;">📅 ${flight.date}</p>` : ''}
+                                </div>
+                                <div class="flight-price">
+                                    <span class="price">₹${flight.price}</span>
+                                    <span class="per-person">per person</span>
+                                </div>
+                            </div>
+                            <div class="flight-details">
+                                <div class="detail-item">
+                                    <span class="time">${flight.departure_time}</span>
+                                    <span class="label">Departure</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="duration">${flight.duration}</span>
+                                    <span class="label">Duration</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="time">${flight.arrival_time}</span>
+                                    <span class="label">Arrival</span>
+                                </div>
+                            </div>
+                            <div class="flight-footer">
+                                <span class="seats-info">✈️ ${flight.available_seats} seats available</span>
+                                <button class="btn-book" onclick="bookFlight(${flight.flight_id}, '${flight.flight_name}', ${flight.price}, ${passengers})">
+                                    Book Now
+                                </button>
+                            </div>
+                        `;
+                        flightsList.appendChild(flightCard);
+                    });
+                    resultsContent.style.display = 'block';
+                } else {
+                    noResultsMessage.style.display = 'block';
+                }
+            }, 800);
+        });
+
+        function bookFlight(flightId, flightName, price, passengers) {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                alert('Please login to book a flight');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            sessionStorage.setItem('bookingData', JSON.stringify({
+                flightId: flightId,
+                flightName: flightName,
+                price: price,
+                passengers: passengers
+            }));
+
+            window.location.href = 'booking.html';
+        }
+    </script>
+</body>
+</html>

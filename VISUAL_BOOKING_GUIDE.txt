@@ -1,0 +1,480 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║            VISUAL STEP-BY-STEP GUIDE - CHECK YOUR BOOKINGS               ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+DESKTOP WORKFLOW
+════════════════════════════════════════════════════════════════════════════
+
+STEP 1: LOGIN TO YOUR ACCOUNT
+─────────────────────────────
+
+┌────────────────────────────────────────┐
+│         LOGIN PAGE                     │
+│                                        │
+│  Email: demo@example.com               │
+│  [_______________________]             │
+│                                        │
+│  Password: demo123                     │
+│  [_______________________]             │
+│                                        │
+│       [Login Button]                   │
+│                                        │
+│  Don't have account? Register          │
+└────────────────────────────────────────┘
+        ↓ Click Login ↓
+
+
+STEP 2: YOU'RE NOW LOGGED IN
+─────────────────────────────
+
+┌─────────────────────────────────────────────────────────────────┐
+│ ✈️ SkyBook | Home | Search Flights | My Bookings | Admin | Logout│
+│                                      ↑
+│                              Click here!
+└─────────────────────────────────────────────────────────────────┘
+        ↓ Click "My Bookings" ↓
+
+
+STEP 3: VIEW YOUR BOOKING HISTORY
+──────────────────────────────────
+
+┌──────────────────────────────────────────────────────────────────┐
+│                   MY BOOKINGS                                    │
+│               (Your Ticket History)                              │
+│                                                                  │
+│ Search Bookings: [_____________________]  Filter by Date [____] │
+│                                                                  │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│ ┌────────────────────────────────────────────────────────────┐  │
+│ │ BOOKING ID: BK1705319400001                               │  │
+│ │                                                            │  │
+│ │ ✈️  FLIGHT: AI101                                         │  │
+│ │     ROUTE: Mumbai → Delhi                                 │  │
+│ │     DEPARTURE: 08:00 AM  |  ARRIVAL: 10:30 AM             │  │
+│ │     DURATION: 2h 30m                                      │  │
+│ │                                                            │  │
+│ │ 👥  PASSENGERS: 2                                         │  │
+│ │ 💺  SEATS: 5, 12                                          │  │
+│ │ 💰  PRICE: ₹80 × 2 = ₹160                                │  │
+│ │ 💵  TOTAL: ₹160                                           │  │
+│ │                                                            │  │
+│ │ ✓ STATUS: CONFIRMED                                       │  │
+│ │ 📅 BOOKED: 2024-01-15 10:30 AM                            │  │
+│ │                                                            │  │
+│ │ [Download Ticket] [View Details] [Cancel Booking]        │  │
+│ └────────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│ ┌────────────────────────────────────────────────────────────┐  │
+│ │ BOOKING ID: BK1705319400002                               │  │
+│ │                                                            │  │
+│ │ ✈️  FLIGHT: SG201                                         │  │
+│ │     ROUTE: Delhi → Bangalore                              │  │
+│ │     DEPARTURE: 09:00 AM  |  ARRIVAL: 11:15 AM             │  │
+│ │     DURATION: 2h 15m                                      │  │
+│ │                                                            │  │
+│ │ 👥  PASSENGERS: 3                                         │  │
+│ │ 💺  SEATS: 15, 16, 17                                     │  │
+│ │ 💰  PRICE: ₹120 × 3 = ₹360                               │  │
+│ │ 💵  TOTAL: ₹360                                           │  │
+│ │                                                            │  │
+│ │ ✓ STATUS: CONFIRMED                                       │  │
+│ │ 📅 BOOKED: 2024-01-16 02:45 PM                            │  │
+│ │                                                            │  │
+│ │ [Download Ticket] [View Details] [Cancel Booking]        │  │
+│ └────────────────────────────────────────────────────────────┘  │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+
+STEP 4: CLICK ON A BOOKING TO VIEW DETAILS
+──────────────────────────────────────────
+
+┌──────────────────────────────────────────────────────────────────┐
+│                    BOOKING DETAILS                               │
+│                                                                  │
+│ BOOKING ID: BK1705319400001                                     │
+│                                                                  │
+│ FLIGHT INFORMATION:                                             │
+│ ─────────────────                                              │
+│  Flight Code: AI101                                             │
+│  Airline: Air India                                             │
+│  Route: Mumbai → Delhi                                          │
+│  Departure: 08:00 AM                                            │
+│  Arrival: 10:30 AM                                              │
+│  Duration: 2h 30m                                               │
+│                                                                  │
+│ PASSENGER 1:                                                    │
+│ ────────────                                                    │
+│  Name: John Doe                                                 │
+│  Email: john@example.com                                        │
+│  Phone: +91-9876543210                                          │
+│  Seat: 5                                                        │
+│  Status: Confirmed                                              │
+│                                                                  │
+│ PASSENGER 2:                                                    │
+│ ────────────                                                    │
+│  Name: Jane Smith                                               │
+│  Email: jane@example.com                                        │
+│  Phone: +91-9876543211                                          │
+│  Seat: 12                                                       │
+│  Status: Confirmed                                              │
+│                                                                  │
+│ PAYMENT INFORMATION:                                            │
+│ ───────────────────                                             │
+│  Price per Person: ₹80                                          │
+│  Number of Passengers: 2                                        │
+│  Subtotal: ₹160                                                 │
+│  Tax: ₹0                                                        │
+│  Total Paid: ₹160                                               │
+│  Payment Method: Credit Card                                    │
+│                                                                  │
+│ BOOKING STATUS: ✓ CONFIRMED                                     │
+│ BOOKED ON: 2024-01-15 10:30 AM                                 │
+│                                                                  │
+│ [Download Ticket] [Print] [Cancel Booking] [Back]              │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+
+
+STEP 5: DOWNLOAD YOUR TICKET
+─────────────────────────────
+
+Click [Download Ticket]:
+  ↓
+  ┌─────────────────────────────────┐
+  │ File downloaded:                │
+  │ Ticket_BK1705319400001.txt      │
+  │                                 │
+  │ Saved to your Downloads folder  │
+  └─────────────────────────────────┘
+
+The file contains:
+┌─────────────────────────────────────────┐
+│ SKYBOOK - FLIGHT BOOKING CONFIRMATION   │
+│                                         │
+│ Booking ID: BK1705319400001             │
+│ Flight: AI101 (Mumbai → Delhi)          │
+│ Date: 2024-01-15                        │
+│                                         │
+│ PASSENGERS:                             │
+│ 1. John Doe - Seat 5                    │
+│    Email: john@example.com              │
+│    Phone: +91-9876543210                │
+│                                         │
+│ 2. Jane Smith - Seat 12                 │
+│    Email: jane@example.com              │
+│    Phone: +91-9876543211                │
+│                                         │
+│ PAYMENT:                                │
+│ Total Amount: ₹160                      │
+│                                         │
+│ Thank you for booking with SkyBook!     │
+└─────────────────────────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+MOBILE WORKFLOW
+════════════════════════════════════════════════════════════════════════════
+
+STEP 1: LOGIN TO YOUR ACCOUNT
+──────────────────────────────
+
+┌─────────────────────────────┐
+│   LOGIN PAGE (Mobile)       │
+│                             │
+│  Email:                     │
+│  [____________________]     │
+│                             │
+│  Password:                  │
+│  [____________________]     │
+│                             │
+│    [Login Button]           │
+│                             │
+│ Don't have account? Register│
+└─────────────────────────────┘
+       ↓ Click Login ↓
+
+
+STEP 2: YOU'RE LOGGED IN - CLICK HAMBURGER MENU
+────────────────────────────────────────────────
+
+┌─────────────────────────────┐
+│ ✈️ SkyBook           ☰       │  ← Click hamburger (☰)
+└─────────────────────────────┘
+
+After clicking ☰:
+┌─────────────────────────────┐
+│ ✈️ SkyBook           ☰       │
+├─────────────────────────────┤
+│ Home                        │
+│ Search Flights              │
+│ My Bookings         ← Click │
+│ Admin                       │
+│ Logout                      │
+└─────────────────────────────┘
+
+
+STEP 3: VIEW YOUR BOOKINGS (MOBILE)
+───────────────────────────────────
+
+┌─────────────────────────────┐
+│   MY BOOKINGS (Mobile)      │
+│                             │
+│ ┌─────────────────────────┐ │
+│ │ BK1705319400001         │ │
+│ │                         │ │
+│ │ AI101                   │ │
+│ │ Mumbai → Delhi          │ │
+│ │ 08:00 → 10:30 AM        │ │
+│ │                         │ │
+│ │ Passengers: 2           │ │
+│ │ Seats: 5, 12            │ │
+│ │ Total: ₹160             │ │
+│ │ ✓ Confirmed             │ │
+│ │                         │ │
+│ │ [Download]              │ │
+│ │ [Details]               │ │
+│ │ [Cancel]                │ │
+│ └─────────────────────────┘ │
+│                             │
+│ ┌─────────────────────────┐ │
+│ │ BK1705319400002         │ │
+│ │                         │ │
+│ │ SG201                   │ │
+│ │ Delhi → Bangalore       │ │
+│ │ 09:00 → 11:15 AM        │ │
+│ │                         │ │
+│ │ Passengers: 3           │ │
+│ │ Seats: 15,16,17         │ │
+│ │ Total: ₹360             │ │
+│ │ ✓ Confirmed             │ │
+│ │                         │ │
+│ │ [Download]              │ │
+│ │ [Details]               │ │
+│ │ [Cancel]                │ │
+│ └─────────────────────────┘ │
+│                             │
+└─────────────────────────────┘
+
+
+STEP 4: CLICK [Details] ON MOBILE
+──────────────────────────────────
+
+┌─────────────────────────────┐
+│  BOOKING DETAILS (Mobile)   │
+│                             │
+│ BK1705319400001             │
+│                             │
+│ AI101                       │
+│ Mumbai → Delhi              │
+│ 08:00 AM → 10:30 AM         │
+│                             │
+│ PASSENGER 1:                │
+│ John Doe                    │
+│ Seat: 5                     │
+│ john@example.com            │
+│                             │
+│ PASSENGER 2:                │
+│ Jane Smith                  │
+│ Seat: 12                    │
+│ jane@example.com            │
+│                             │
+│ TOTAL: ₹160                 │
+│ Status: ✓ Confirmed         │
+│                             │
+│ [Download] [Cancel] [Back]  │
+│                             │
+└─────────────────────────────┘
+
+
+STEP 5: DOWNLOAD TICKET ON MOBILE
+──────────────────────────────────
+
+Click [Download]:
+  ↓
+  ┌─────────────────────────┐
+  │ Opening Download...     │
+  │                         │
+  │ File Saved:             │
+  │ Ticket_BK...1.txt       │
+  │                         │
+  │ Check your Downloads    │
+  └─────────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+QUICK ACTION BUTTONS EXPLAINED
+══════════════════════════════
+
+On each booking card, you'll see:
+
+[Download Ticket]
+  ↓
+  Click to save booking as text file
+  Use this to print your ticket
+
+
+[View Details]  OR  [Details]
+  ↓
+  Click to see full passenger information
+  Shows names, email, phone numbers, seats
+
+
+[Cancel Booking]
+  ↓
+  Click to cancel this booking
+  (Only works if cancellation is allowed)
+
+
+[Print]
+  ↓
+  Click to print ticket immediately
+  Opens browser print dialog
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT INFORMATION YOU'LL SEE
+═══════════════════════════
+
+Booking ID:
+  🔹 Your ticket number
+  🔹 Example: BK1705319400001
+  🔹 Use this for airport check-in
+
+Flight Code:
+  🔹 Airline code + flight number
+  🔹 Example: AI101
+  🔹 AI = Air India, 101 = flight number
+
+Route:
+  🔹 From city → To city
+  🔹 Example: Mumbai → Delhi
+
+Time Information:
+  🔹 Departure: When flight takes off
+  🔹 Arrival: When flight lands
+  🔹 Duration: Total flight time
+
+Passengers:
+  🔹 Number of people on booking
+  🔹 Name of each passenger
+  🔹 Email and phone number
+
+Seats:
+  🔹 Seat numbers assigned
+  🔹 Example: Seat 5, Seat 12
+
+Price:
+  🔹 Cost per person
+  🔹 Total for all passengers
+  🔹 Example: ₹80 × 2 = ₹160
+
+Status:
+  🔹 ✓ CONFIRMED (Ready to fly)
+  🔹 ⏳ PENDING (Still processing)
+  🔹 ❌ CANCELLED (Booking cancelled)
+
+Booked On:
+  🔹 Date and time you made booking
+  🔹 Example: 2024-01-15 10:30 AM
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+COMMON ACTIONS - STEP BY STEP
+══════════════════════════════
+
+ACTION 1: VIEW ALL YOUR BOOKINGS
+────────────────────────────────
+1. Login to account
+2. Click "My Bookings" in navbar
+3. See list of all bookings
+
+ACTION 2: VIEW BOOKING DETAILS
+──────────────────────────────
+1. Click on a booking card
+2. OR Click [View Details] button
+3. See all passenger information
+4. See seat assignments
+5. See payment details
+
+ACTION 3: DOWNLOAD YOUR TICKET
+──────────────────────────────
+1. Find your booking
+2. Click [Download Ticket]
+3. File saves to your computer
+4. Keep it for records
+
+ACTION 4: PRINT YOUR TICKET
+───────────────────────────
+1. Click [Print] button
+2. Browser print dialog opens
+3. Select printer
+4. Click Print
+
+ACTION 5: CANCEL A BOOKING
+──────────────────────────
+1. Find your booking
+2. Click [Cancel Booking]
+3. Confirm cancellation
+4. Booking status changes to CANCELLED
+
+ACTION 6: SHARE BOOKING DETAILS
+───────────────────────────────
+1. Click [View Details]
+2. Copy booking ID
+3. Share with others
+4. They can track using ID
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+EXAMPLE: BOOKING WITH 3 PASSENGERS
+═══════════════════════════════════
+
+Flight: SG201 (Delhi → Bangalore)
+Passengers: 3
+Seats: 15, 16, 17
+
+You'll see:
+
+PASSENGER 1:
+  Name: Rajesh Kumar
+  Email: rajesh@example.com
+  Phone: +91-9876543210
+  Seat: 15
+  Status: ✓ Confirmed
+
+PASSENGER 2:
+  Name: Priya Sharma
+  Email: priya@example.com
+  Phone: +91-9876543211
+  Seat: 16
+  Status: ✓ Confirmed
+
+PASSENGER 3:
+  Name: Amit Patel
+  Email: amit@example.com
+  Phone: +91-9876543212
+  Seat: 17
+  Status: ✓ Confirmed
+
+PRICE BREAKDOWN:
+  Per Person: ₹120
+  × 3 Passengers: 3
+  ─────────────────
+  Total: ₹360
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+THAT'S IT! YOU NOW KNOW HOW TO CHECK YOUR BOOKINGS! ✈️
+
+═════════════════════════════════════════════════════════════════════════════

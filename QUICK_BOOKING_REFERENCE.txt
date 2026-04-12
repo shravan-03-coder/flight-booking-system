@@ -1,0 +1,144 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                   QUICK REFERENCE - CHECK YOUR BOOKINGS                   ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+⚡ FASTEST WAY TO CHECK YOUR BOOKINGS (3 STEPS)
+═════════════════════════════════════════════════
+
+STEP 1: LOGIN
+────────────
+Open: login.html
+Email: demo@example.com
+Password: demo123
+Click: [Login Button]
+
+STEP 2: CLICK "MY BOOKINGS"
+───────────────────────────
+Desktop: Click "My Bookings" link in navbar
+Mobile: Click ☰ → Click "My Bookings"
+
+STEP 3: VIEW YOUR BOOKINGS
+──────────────────────────
+See all your tickets!
+Click on a booking for more details
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+WHERE TO FIND MY BOOKINGS LINK
+═══════════════════════════════
+
+Desktop Navbar:
+✈️ SkyBook | Home | Search Flights | My Bookings | Admin | Logout
+                                      ↑ HERE!
+
+Mobile Menu (Click ☰ first):
+┌──────────────────────────┐
+│ Home                     │
+│ Search Flights           │
+│ My Bookings      ← HERE! │
+│ Admin                    │
+│ Logout                   │
+└──────────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT YOU'LL SEE
+═══════════════
+
+Each Booking Shows:
+  🔹 Booking ID: BK1234567890
+  🔹 Flight: AI101
+  🔹 Route: Mumbai → Delhi
+  🔹 Departure & Arrival Time
+  🔹 Passengers: 2
+  🔹 Seats: 5, 12
+  🔹 Total Price: ₹160
+  🔹 Status: ✓ CONFIRMED
+  🔹 Booked Date: 2024-01-15
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+BUTTONS YOU CAN USE
+═══════════════════
+
+[Download Ticket]  → Save booking as file
+[View Details]     → See passenger info
+[Cancel Booking]   → Cancel the booking
+[Print]            → Print your ticket
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING
+═══════════════
+
+❌ "My Bookings" link not showing?
+   → Login first!
+
+❌ No bookings showing?
+   → Book a flight first!
+
+❌ Can't see "My Bookings"?
+   → Clear browser cache & refresh
+
+❌ Booking not saving?
+   → Make sure you clicked "Confirm Booking"
+
+❌ Downloaded file empty?
+   → Allow downloads in browser settings
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+MUST DO FIRST
+═════════════
+
+Before checking bookings, you MUST:
+  1️⃣ Go to login.html
+  2️⃣ Create an account OR login
+  3️⃣ Book at least one flight
+  4️⃣ THEN check "My Bookings"
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+SAMPLE TEST
+═══════════
+
+1. Open login.html
+2. Login: demo@example.com / demo123
+3. Go to Search Flights
+4. Search: Mumbai → Delhi
+5. Click "Book Now"
+6. Select 2 seats (click green ones)
+7. Enter passenger details
+8. Click "Confirm Booking"
+9. Click "My Bookings" in navbar
+10. ✓ SEE YOUR NEW BOOKING!
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+FILES & GUIDES
+══════════════
+
+For detailed guides, read:
+  📖 HOW_TO_CHECK_BOOKINGS.txt
+  📖 VISUAL_BOOKING_GUIDE.txt
+  📖 COMPLETE_SYSTEM_READY.txt
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+THAT'S ALL YOU NEED TO KNOW! ✈️
+
+Your bookings are automatically saved.
+Login anytime to see them!
+
+═════════════════════════════════════════════════════════════════════════════

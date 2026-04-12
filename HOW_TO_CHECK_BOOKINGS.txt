@@ -1,0 +1,457 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║              HOW TO CHECK YOUR BOOKING TICKETS - COMPLETE GUIDE           ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+🎯 STEP-BY-STEP GUIDE TO CHECK YOUR BOOKINGS
+════════════════════════════════════════════════════════════════════════════
+
+METHOD 1: USING THE "MY BOOKINGS" PAGE
+═════════════════════════════════════════
+
+STEP 1: Make Sure You're Logged In
+────────────────────────────────────
+1. Open login.html
+2. If not logged in, login with your email & password
+   Example:
+   Email: demo@example.com
+   Password: demo123
+   OR your registered email
+
+STEP 2: Navigate to "My Bookings"
+──────────────────────────────────
+Desktop Version:
+  • Look at the navbar at the top
+  • Click on "My Bookings" link
+  ✈️ SkyBook | Home | Search Flights | My Bookings | Admin | Logout
+                                        ↑ Click here!
+
+Mobile Version:
+  • Click the hamburger menu (☰) on top right
+  • A vertical menu will appear
+  • Click on "My Bookings"
+  ┌─────────────────────────┐
+  │ ✈️ SkyBook         ☰     │
+  │        (Click ☰)         │
+  │ ┌─────────────────────┐  │
+  │ │ Home                │  │
+  │ │ Search Flights      │  │
+  │ │ My Bookings    ← Click │
+  │ │ Admin               │  │
+  │ │ Logout              │  │
+  │ └─────────────────────┘  │
+  └─────────────────────────┘
+
+STEP 3: View Your Bookings
+──────────────────────────
+After clicking "My Bookings", you'll see:
+
+┌────────────────────────────────────────────────────────────┐
+│                     MY BOOKINGS                            │
+│                   (Your Ticket History)                    │
+│                                                            │
+│  ┌──────────────────────────────────────────────────────┐ │
+│  │ BOOKING ID: BK1234567890                            │ │
+│  │                                                      │ │
+│  │ ✈️ FLIGHT: AI101                                     │ │
+│  │ ROUTE: Mumbai → Delhi                               │ │
+│  │                                                      │ │
+│  │ 📅 DATE: 2024-01-15                                 │ │
+│  │ 🕐 DEPARTURE: 08:00 AM                              │ │
+│  │ 🕑 ARRIVAL: 10:30 AM                                │ │
+│  │ ⏱️ DURATION: 2h 30m                                  │ │
+│  │                                                      │ │
+│  │ 👥 PASSENGERS: 2                                    │ │
+│  │ 💺 SEATS: 5, 12                                      │ │
+│  │ 💰 PRICE: ₹80 × 2 = ₹160                            │ │
+│  │ 💵 TOTAL PAID: ₹160                                 │ │
+│  │                                                      │ │
+│  │ ✓ STATUS: CONFIRMED                                 │ │
+│  │ 📍 BOOKED ON: 2024-01-15 10:30 AM                   │ │
+│  │                                                      │ │
+│  │ [Download Ticket] [View Details] [Cancel Booking]  │ │
+│  └──────────────────────────────────────────────────────┘ │
+│                                                            │
+│  (More bookings displayed below...)                       │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+
+STEP 4: Understand the Booking Information
+───────────────────────────────────────────
+
+Each booking shows:
+
+  📋 BOOKING ID: BK1234567890
+     └─ Unique identifier for your booking
+     └─ Use this to reference your ticket
+
+  ✈️ FLIGHT: AI101
+     └─ Flight code/name
+     └─ Example: AI101, SG201, UK301
+
+  🗺️ ROUTE: Mumbai → Delhi
+     └─ Where you're flying from and to
+
+  📅 DATE: 2024-01-15
+     └─ Date you booked
+
+  🕐 DEPARTURE: 08:00 AM
+     └─ What time your flight departs
+
+  🕑 ARRIVAL: 10:30 AM
+     └─ What time you arrive
+
+  ⏱️ DURATION: 2h 30m
+     └─ Total flight duration
+
+  👥 PASSENGERS: 2
+     └─ Number of people traveling
+
+  💺 SEATS: 5, 12
+     └─ Your assigned seat numbers
+     └─ Example: Seat 5 (Passenger 1), Seat 12 (Passenger 2)
+
+  💰 PRICE: ₹80 × 2 = ₹160
+     └─ Price per person × Number of passengers
+
+  💵 TOTAL PAID: ₹160
+     └─ Total amount you paid
+
+  ✓ STATUS: CONFIRMED
+     └─ Your booking status (Confirmed, Pending, Cancelled, etc.)
+
+  📍 BOOKED ON: 2024-01-15 10:30 AM
+     └─ When you made the booking
+
+
+STEP 5: Download Your Ticket
+─────────────────────────────
+Click [Download Ticket] button:
+  • Your ticket downloads as a text file
+  • Contains all booking details
+  • Can print it out
+  • Save it for your records
+
+
+STEP 6: View More Details (Optional)
+────────────────────────────────────
+Click [View Details] button:
+  • See passenger names
+  • See passenger email addresses
+  • See passenger phone numbers
+  • See full boarding information
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+METHOD 2: RIGHT AFTER YOU COMPLETE A BOOKING
+═════════════════════════════════════════════
+
+Immediately after booking:
+
+STEP 1: See Confirmation Page
+──────────────────────────────
+After clicking "Confirm Booking", you'll see:
+
+┌────────────────────────────────────────────────────────────┐
+│                 ✓ BOOKING CONFIRMED!                       │
+│            Your flight has been successfully booked        │
+│                                                            │
+│  ┌──────────────────────────────────────────────────────┐ │
+│  │ BOOKING ID: BK1234567890                            │ │
+│  │ FLIGHT: AI101 (Mumbai → Delhi)                      │ │
+│  │ DATE: 2024-01-15                                    │ │
+│  │ DEPARTURE: 08:00 AM | ARRIVAL: 10:30 AM             │ │
+│  │ PASSENGERS: 2                                        │ │
+│  │ SEATS: 5, 12                                         │ │
+│  │ TOTAL: ₹160                                          │ │
+│  │ STATUS: ✓ CONFIRMED                                 │ │
+│  │                                                      │ │
+│  │ [Download Ticket] [Print] [Back to Home]            │ │
+│  └──────────────────────────────────────────────────────┘ │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+
+STEP 2: Download Your Ticket
+──────────────────────────────
+Click [Download Ticket]:
+  • Saves ticket as: Ticket_BK1234567890.txt
+  • Contains all booking information
+  • Can be printed later
+
+STEP 3: Print Your Ticket
+─────────────────────────
+Click [Print]:
+  • Opens printer dialog
+  • Print your booking confirmation
+  • Keep physical copy for airport
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+HOW YOUR BOOKINGS ARE STORED
+════════════════════════════
+
+Your bookings are automatically saved in:
+  1. Browser's Local Storage (temporary - for current session)
+  2. MySQL Database (permanent - on the server)
+
+This means:
+  ✓ You can view bookings even after refreshing the page
+  ✓ You can view bookings on different days
+  ✓ All your booking history is saved
+  ✓ Admin can see bookings in admin panel
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+SAMPLE BOOKING DETAILS - WHAT YOU'LL SEE
+════════════════════════════════════════
+
+Booking 1:
+┌──────────────────────────────────────────────────────────┐
+│ Booking ID: BK1705319400001                             │
+│ Flight: AI101 (Mumbai → Delhi)                          │
+│ Departure: 08:00 AM | Arrival: 10:30 AM                │
+│ Passengers: 2 | Seats: 5, 12                            │
+│ Price: ₹80 × 2 = ₹160                                   │
+│ Status: ✓ CONFIRMED                                     │
+│ Booked: 2024-01-15 10:30 AM                             │
+│ [Download] [View Details] [Cancel]                      │
+└──────────────────────────────────────────────────────────┘
+
+Booking 2:
+┌──────────────────────────────────────────────────────────┐
+│ Booking ID: BK1705319400002                             │
+│ Flight: SG201 (Delhi → Bangalore)                       │
+│ Departure: 09:00 AM | Arrival: 11:15 AM                │
+│ Passengers: 3 | Seats: 15, 16, 17                       │
+│ Price: ₹120 × 3 = ₹360                                  │
+│ Status: ✓ CONFIRMED                                     │
+│ Booked: 2024-01-16 14:45 PM                             │
+│ [Download] [View Details] [Cancel]                      │
+└──────────────────────────────────────────────────────────┘
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING - MY BOOKINGS NOT SHOWING?
+═══════════════════════════════════════════
+
+Problem 1: "No bookings found"
+──────────────────────────────
+Reason: You haven't booked any flights yet
+Solution:
+  1. Go to Search Flights
+  2. Search for a flight (try: Mumbai → Delhi)
+  3. Click "Book Now"
+  4. Select seats
+  5. Enter passenger details
+  6. Click "Confirm Booking"
+  7. Now go back to "My Bookings" - you'll see it!
+
+Problem 2: "My Bookings link not showing in navbar"
+───────────────────────────────────────────────────
+Reason: You're not logged in
+Solution:
+  1. Go to login.html
+  2. Login with your email & password
+  3. Now "My Bookings" will appear in navbar
+
+Problem 3: "Can't access My Bookings"
+─────────────────────────────────────
+Reason: Session expired
+Solution:
+  1. Logout
+  2. Login again with your credentials
+  3. Go to "My Bookings"
+
+Problem 4: "Bookings showing on desktop but not mobile"
+────────────────────────────────────────────────────────
+Reason: Mobile view issue
+Solution:
+  1. Clear browser cache
+  2. Refresh the page (Ctrl+F5)
+  3. Try different mobile browser
+  4. Check that you're logged in
+
+Problem 5: "Downloaded file is empty"
+────────────────────────────────────
+Reason: Browser blocking file download
+Solution:
+  1. Allow downloads in browser settings
+  2. Try different browser
+  3. Copy booking details manually
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT YOU CAN DO WITH YOUR BOOKINGS
+═══════════════════════════════════
+
+✅ View All Bookings:
+   • See complete booking history
+   • See past and present bookings
+
+✅ Download Tickets:
+   • Save booking as text file
+   • Keep digital copy
+
+✅ Print Tickets:
+   • Print for airport check-in
+   • Print for reference
+
+✅ View Details:
+   • See passenger information
+   • See seat assignments
+   • See flight details
+
+✅ Cancel Booking:
+   • Cancel if needed (if available)
+   • Get refund (depending on policy)
+
+✅ Share Booking:
+   • Share Booking ID with others
+   • Share confirmation details
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+BOOKING INFORMATION EXPLAINED
+═════════════════════════════
+
+What each field means:
+
+Booking ID: BK1234567890
+  • Unique ticket number
+  • Shows your booking is confirmed
+  • Use this for check-in at airport
+
+Flight: AI101
+  • Airline code + flight number
+  • AI = Air India, 101 = flight number
+  • Example: SG = SpiceJet, UK = Ukrain Airways
+
+Route: Mumbai → Delhi
+  • Starting city → Destination city
+  • Where you're flying from and to
+
+Passengers: 2
+  • Number of people on this booking
+  • Each person gets a seat
+
+Seats: 5, 12
+  • Individual seat numbers assigned to each passenger
+  • Passenger 1 gets seat 5
+  • Passenger 2 gets seat 12
+
+Price: ₹80 × 2 = ₹160
+  • Per person cost × Number of passengers
+  • Total amount you paid
+
+Status: ✓ CONFIRMED
+  • Your booking is confirmed
+  • You're ready to travel
+
+Booked On: 2024-01-15 10:30 AM
+  • Date and time you made the booking
+  • Shows when booking was created
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+QUICK REFERENCE CHECKLIST
+═════════════════════════
+
+To check your bookings:
+
+☐ Step 1: Login to system
+  Email: your_email@example.com
+  Password: your_password
+
+☐ Step 2: Click "My Bookings" in navbar
+  Desktop: Click "My Bookings" link
+  Mobile: Click ☰ hamburger → Click "My Bookings"
+
+☐ Step 3: View your booking list
+  • See all your bookings
+  • See booking details
+
+☐ Step 4: Click on a booking to see full details
+  • Booking ID
+  • Flight information
+  • Passenger names
+  • Seat numbers
+  • Total amount
+
+☐ Step 5: Download or print ticket
+  • Click [Download Ticket]
+  • Or click [Print]
+
+Done! You've successfully viewed your booking tickets! ✈️
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+SAMPLE TEST FLOW
+════════════════
+
+1. Go to login.html
+2. Login with: demo@example.com / demo123
+3. Click "Search Flights"
+4. Search: Mumbai → Delhi
+5. Click "Book Now" on a flight
+6. Select 2 seats (click on green seats)
+7. Enter passenger details (Name, Email, Phone)
+8. Click "Confirm Booking"
+9. See confirmation page
+10. Click "Download Ticket" to save it
+11. Now click "My Bookings" in navbar
+12. ✓ You'll see your new booking in the list!
+
+That's it! You've successfully booked and viewed your tickets! 🎉
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+FREQUENTLY ASKED QUESTIONS
+═══════════════════════════
+
+Q: Where is "My Bookings" link?
+A: In the navbar at the top of the page
+   Desktop: Home | Search Flights | My Bookings | Admin
+   Mobile: Click ☰ menu → My Bookings
+
+Q: Do I need to be logged in?
+A: YES! You must login first
+   Then you can see "My Bookings"
+
+Q: Will my bookings be saved?
+A: YES! They're saved in database
+   You can see them anytime you login
+
+Q: Can I cancel a booking?
+A: YES! Click [Cancel Booking] button on the booking card
+
+Q: How do I print my ticket?
+A: Click [Download Ticket] then Print from your browser
+   Or use keyboard shortcut: Ctrl+P
+
+Q: What if my booking doesn't show?
+A: Make sure you're logged in
+   Try refreshing the page
+   Check that you completed the booking
+
+Q: Can I see other people's bookings?
+A: NO! You can only see YOUR bookings
+   Admin can see all bookings
+
+═════════════════════════════════════════════════════════════════════════════
+
+You're all set! Now you know how to check your booking tickets! ✈️
+
+Need help? Check this guide or the main documentation files!
+
+═════════════════════════════════════════════════════════════════════════════
