@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Flights - SkyBook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo"><span class="logo-icon">✈</span><span class="logo-text">SkyBook</span><span class="logo-tag">Skyline</span></a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link active">Flights</a>
+                <a href="booking.html" class="nav-link">Cabin Explorer</a>
+                <a href="my_bookings.html" class="nav-link">My Trips</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+            </div>
+            <div class="nav-auth">
+                <span id="userDisplay" class="user-display"></span>
+                <button id="navLogoutBtn" class="btn-logout btn-sm" style="display:none;" onclick="handleLogout()">Logout</button>
+                <a href="login.html" id="navLoginBtn" class="btn-cream btn-sm">Sign In</a>
+            </div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <section class="search-section">
+        <span class="pill-badge sky" style="margin-bottom:0.5rem;">Real Aircraft Types · Live Fare Signals</span>
+        <h1>Find Your Perfect Flight</h1>
+        <p style="color:var(--text-muted);">Every flight displays its exact aircraft model, live remaining seats, CO₂ estimate, and statistical fare signal.</p>
+        <div class="search-form-container">
+            <form id="searchForm">
+                <div class="form-row">
+                    <div class="form-group"><label for="source">From</label><div class="autocomplete-wrapper"><input type="text" id="source" placeholder="Departure city" autocomplete="off" required><ul id="sourceDropdown" class="dropdown-list" style="display:none;"></ul></div></div>
+                    <div class="form-group"><label for="destination">To</label><div class="autocomplete-wrapper"><input type="text" id="destination" placeholder="Arrival city" autocomplete="off" required><ul id="destinationDropdown" class="dropdown-list" style="display:none;"></ul></div></div>
+                    <div class="form-group"><label for="departureDate">Departure</label><input type="date" id="departureDate" required></div>
+                    <div class="form-group" style="max-width:120px;"><label for="passengers">Pax</label><input type="number" id="passengers" min="1" max="6" value="1" required></div>
+                </div>
+                <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+                    <button type="submit" class="btn-cream">Search Flights →</button>
+                    <button type="button" class="btn-glass" onclick="showAllFlights()">Show All Flights</button>
+                </div>
+            </form>
+            <div class="route-chips">
+                <button class="route-chip" onclick="quickRoute('Mumbai','Delhi')">BOM → DEL</button>
+                <button class="route-chip" onclick="quickRoute('Mumbai','Bangalore')">BOM → BLR</button>
+                <button class="route-chip" onclick="quickRoute('Delhi','Bangalore')">DEL → BLR</button>
+                <button class="route-chip" onclick="quickRoute('Mumbai','Dubai')">BOM → DXB (A380)</button>
+                <button class="route-chip" onclick="quickRoute('Delhi','London')">DEL → LHR (A380)</button>
+                <button class="route-chip" onclick="quickRoute('Bangalore','Singapore')">BLR → SIN (787-9)</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="results-section">
+        <div class="forecast-strip" id="forecastStrip" style="display:none;">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span class="pill-badge emerald" id="fsBadge">BUY NOW</span><span class="mono" style="font-size:0.74rem;color:var(--sky-bright);" id="fsRoute">BOM → DEL</span></div>
+                <div style="font-family:var(--font-serif);font-size:1.35rem;color:#fff;" id="fsHeadline">30-Day Trend</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);" id="fsDetail"></div>
+            </div>
+            <canvas id="fsSparkline" height="68"></canvas>
+            <a href="analytics.html" class="btn-glass btn-sm">Fare Forecast →</a>
+        </div>
+        <div id="loadingMessage" class="loading-message" style="display:none;"><div class="spinner"></div><p>Loading flights &amp; live seat availability…</p></div>
+        <div id="noResultsMessage" class="no-results" style="display:none;"><p>No direct flights matched. Try a popular route chip or "Show All Flights".</p></div>
+        <div id="resultsContent" style="display:none;">
+            <div class="results-toolbar">
+                <h2 style="font-family:var(--font-serif);font-size:1.85rem;color:#fff;"><span id="resultsCount">0</span> Available Flights</h2>
+                <select id="sortSelect" style="width:auto;padding:0.42rem 0.9rem;font-size:0.82rem;" onchange="renderSortedResults()">
+                    <option value="price_asc">Sort: Lowest Fare</option>
+                    <option value="value_asc">Sort: Best Z-Score Value</option>
+                    <option value="dur_asc">Sort: Shortest Duration</option>
+                    <option value="co2_asc">Sort: Lowest CO₂</option>
+                    <option value="dep_asc">Sort: Earliest Departure</option>
+                </select>
+            </div>
+            <div id="flightsList" class="flights-list"></div>
+        </div>
+    </section>
+
+    <script src="data-engine.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let currentMatches = [];
+        const d = new Date(); d.setDate(d.getDate() + 7);
+        document.getElementById('departureDate').setAttribute('min', new Date().toISOString().split('T')[0]);
+        document.getElementById('departureDate').value = d.toISOString().split('T')[0];
+
+        function quickRoute(from, to) { document.getElementById('source').value = from; document.getElementById('destination').value = to; runSearch(from, to); }
+        function showAllFlights() {
+            currentMatches = SkyData.getAllFlights();
+            document.getElementById('forecastStrip').style.display = 'none';
+            document.getElementById('noResultsMessage').style.display = 'none';
+            document.getElementById('resultsContent').style.display = 'block';
+            renderSortedResults();
+        }
+        function drawSparkline(series) {
+            const c = document.getElementById('fsSparkline'), dpr = Math.min(window.devicePixelRatio || 1, 2), w = c.parentElement.clientWidth * 0.42 || 280, h = 68;
+            c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = '100%'; c.style.height = h + 'px';
+            const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+            const min = Math.min(...series.map(s => s.predicted)) * 0.96, max = Math.max(...series.map(s => s.predicted)) * 1.04;
+            ctx.strokeStyle = '#6bb6f5'; ctx.lineWidth = 2.2; ctx.beginPath();
+            series.forEach((p, i) => { const x = 8 + (i / 30) * (w - 16), y = h - 10 - ((p.predicted - min) / Math.max(1, max - min)) * (h - 20); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+            ctx.stroke();
+        }
+        function runSearch(from, to) {
+            const src = String(from).trim().toUpperCase(), dst = String(to).trim().toUpperCase();
+            document.getElementById('loadingMessage').style.display = 'block';
+            document.getElementById('resultsContent').style.display = 'none';
+            document.getElementById('noResultsMessage').style.display = 'none';
+            SkyData.trackEvent('search', { source: src, destination: dst });
+            setTimeout(() => {
+                currentMatches = SkyData.getAllFlights().filter(f => f.source === src && f.destination === dst);
+                document.getElementById('loadingMessage').style.display = 'none';
+                if (currentMatches.length) {
+                    const fc = SkyData.forecastPriceSeries(currentMatches[0]);
+                    document.getElementById('forecastStrip').style.display = 'grid';
+                    document.getElementById('fsBadge').textContent = `${fc.signal} · ${fc.confidence}%`;
+                    document.getElementById('fsRoute').textContent = `${currentMatches[0].sourceCode} → ${currentMatches[0].destCode}`;
+                    document.getElementById('fsHeadline').textContent = `30-Day Trend: ${fc.deltaPct >= 0 ? '+' : ''}${fc.deltaPct.toFixed(1)}% expected`;
+                    document.getElementById('fsDetail').textContent = `Lowest predicted fare around ${fc.minPt.label} (${SkyData.formatINR(fc.minPt.predicted)}).`;
+                    drawSparkline(fc.series);
+                    document.getElementById('resultsContent').style.display = 'block';
+                    renderSortedResults();
+                } else document.getElementById('noResultsMessage').style.display = 'block';
+            }, 260);
+        }
+        function renderSortedResults() {
+            const sort = document.getElementById('sortSelect').value, list = currentMatches.slice();
+            if (sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+            if (sort === 'value_asc') list.sort((a, b) => a.valueZScore - b.valueZScore);
+            if (sort === 'dur_asc') list.sort((a, b) => a.durationMin - b.durationMin);
+            if (sort === 'co2_asc') list.sort((a, b) => a.co2Kg - b.co2Kg);
+            if (sort === 'dep_asc') list.sort((a, b) => a.depHour - b.depHour);
+            const pax = Math.max(1, +document.getElementById('passengers').value || 1);
+            document.getElementById('resultsCount').textContent = list.length;
+            document.getElementById('flightsList').innerHTML = list.map(f => `
+                <article class="flight-card">
+                    <div class="fc-left">
+                        <h3>${f.flight_name} <span class="pill-badge sky">${f.aircraftShort}</span></h3>
+                        <div class="fc-airline">${f.airline} · ${f.aircraftName} · ${f.onTimePct}% on-time</div>
+                        <div class="fc-badges">
+                            <span class="pill-badge ${f.valueZScore <= -0.5 ? 'emerald' : f.valueZScore >= 0.8 ? 'danger' : 'gold'}">${f.valueTag} (${f.valueZScore > 0 ? '+' : ''}${f.valueZScore}σ)</span>
+                            <span class="pill-badge">${f.co2Kg} kg CO₂</span>
+                            <span class="pill-badge info">${f.available_seats} seats open</span>
+                        </div>
+                    </div>
+                    <div class="fc-timeline">
+                        <div class="fc-time-col"><div class="t">${f.departureLabel}</div><div class="c">${f.sourceCode}</div></div>
+                        <div class="fc-arc"><span>${f.duration}</span><div class="fc-arc-line"></div><span>${f.distanceKm} km</span></div>
+                        <div class="fc-time-col"><div class="t">${f.arrivalLabel}</div><div class="c">${f.destCode}</div></div>
+                    </div>
+                    <div class="fc-right">
+                        <div class="fc-price">${SkyData.formatINR(f.price)}</div>
+                        <div class="fc-sub">Economy base · ${f.aircraftEngines} engines</div>
+                        <button class="btn-cream btn-sm" onclick='bookFlight(${JSON.stringify({ flightId: f.flight_id, flightName: f.flight_name, passengers: pax })})'>Select Seat on ${f.aircraftShort} →</button>
+                    </div>
+                </article>`).join('');
+        }
+        function bookFlight(data) { sessionStorage.setItem('bookingData', JSON.stringify(data)); window.location.href = 'booking.html'; }
+        document.getElementById('searchForm').addEventListener('submit', e => { e.preventDefault(); runSearch(source.value, destination.value); });
+        window.addEventListener('load', () => {
+            const p = new URLSearchParams(location.search);
+            if (p.get('from') && p.get('to')) { source.value = p.get('from'); destination.value = p.get('to'); if (p.get('pax')) passengers.value = p.get('pax'); runSearch(p.get('from'), p.get('to')); }
+            else quickRoute('Mumbai', 'Delhi');
+        });
+    </script>
+</body>
+</html>

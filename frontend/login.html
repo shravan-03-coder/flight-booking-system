@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - SkyBook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">
+                <span class="logo-icon">✈</span>
+                <span class="logo-text">SkyBook</span>
+                <span class="logo-tag">Skyline</span>
+            </a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="booking.html" class="nav-link">Cabin Explorer</a>
+                <a href="my_bookings.html" class="nav-link">My Trips</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+            </div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="switchTab('login', this)">Sign In</button>
+                <button class="tab-btn" onclick="switchTab('register', this)">Create Account</button>
+            </div>
+
+            <div id="login-tab" class="tab-content active">
+                <div class="auth-header">
+                    <h2>Welcome Aboard</h2>
+                    <p>Sign in with your traveler account — or enter admin credentials for Revenue &amp; Fleet Control.</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                        <span class="error-msg" id="loginEmailError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        <span class="error-msg" id="loginPasswordError"></span>
+                    </div>
+                    <div class="forgot-password">
+                        <a href="#" onclick="toggleForgotPasswordModal();return false;">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn-cream" style="width:100%;padding:0.85rem;">Sign In →</button>
+                </form>
+
+                <div class="auth-divider">traveler quick access</div>
+                <button type="button" class="btn-glass" style="width:100%;" onclick="demoTravelerSignIn()">Continue as Demo Traveler (demo@skybook.com)</button>
+                <p style="text-align:center;font-size:0.74rem;color:var(--text-dim);margin-top:0.85rem;">
+                    Admin &amp; Revenue Dashboard access is restricted strictly to authorized administrator credentials.
+                </p>
+            </div>
+
+            <div id="register-tab" class="tab-content">
+                <div class="auth-header">
+                    <h2>Create Traveler Account</h2>
+                    <p>Book flights across A320neo, 737 MAX, 787-9 Dreamliner &amp; A380-800.</p>
+                </div>
+                <form id="registerForm">
+                    <div class="form-group"><label for="registerName">Full Name</label><input type="text" id="registerName" required><span class="error-msg" id="registerNameError"></span></div>
+                    <div class="form-group"><label for="registerEmail">Email Address</label><input type="email" id="registerEmail" required><span class="error-msg" id="registerEmailError"></span></div>
+                    <div class="form-group"><label for="registerPassword">Password</label><input type="password" id="registerPassword" minlength="6" required><span class="error-msg" id="registerPasswordError"></span></div>
+                    <div class="form-group"><label for="registerConfirmPassword">Confirm Password</label><input type="password" id="registerConfirmPassword" required><span class="error-msg" id="registerConfirmPasswordError"></span></div>
+                    <button type="submit" class="btn-cream" style="width:100%;padding:0.85rem;">Create Account →</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleForgotPasswordModal()">&times;</span>
+            <h3 style="font-family:var(--font-serif);font-size:1.7rem;color:#fff;margin-bottom:1rem;">Reset Password</h3>
+            <form id="forgotPasswordForm">
+                <div class="form-group"><label for="resetEmail">Registered Email</label><input type="email" id="resetEmail" required><span class="error-msg" id="resetEmailError"></span></div>
+                <div class="form-group"><label for="newPassword">New Password</label><input type="password" id="newPassword" minlength="6" required></div>
+                <button type="submit" class="btn-cream" style="width:100%;">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="data-engine.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.auth-tabs .tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function demoTravelerSignIn() {
+            ensureDemoAccounts();
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const u = users.find(x => x.email === 'demo@skybook.com');
+            if (u) {
+                localStorage.setItem('currentUser', JSON.stringify({ id: u.id, name: u.name, email: u.email, isAdminVerified: false }));
+                showMessage(`Welcome aboard, ${u.name}!`, 'success');
+                setTimeout(() => { window.location.href = 'search_flights.html'; }, 480);
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+
+            // Strict single-admin credential check: admin123@gmail.com / admin123
+            if (email === ADMIN_EMAIL) {
+                if (password === ADMIN_PASS) {
+                    localStorage.setItem('currentUser', JSON.stringify({
+                        id: 1001, name: 'Fleet Admin', email: ADMIN_EMAIL, isAdminVerified: true
+                    }));
+                    showMessage('Admin access verified! Opening Dashboard…', 'success');
+                    setTimeout(() => { window.location.href = 'admin.html'; }, 550);
+                } else {
+                    document.getElementById('loginPasswordError').textContent = 'Invalid admin password';
+                }
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify({
+                    id: user.id, name: user.name, email: user.email, isAdminVerified: false
+                }));
+                showMessage(`Welcome aboard, ${user.name}!`, 'success');
+                setTimeout(() => { window.location.href = 'search_flights.html'; }, 520);
+            } else {
+                document.getElementById('loginPasswordError').textContent = 'Invalid email or password';
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+            const password = document.getElementById('registerPassword').value;
+            const confirm = document.getElementById('registerConfirmPassword').value;
+            if (email === ADMIN_EMAIL) {
+                document.getElementById('registerEmailError').textContent = 'This email is reserved for system admin';
+                return;
+            }
+            if (password !== confirm) {
+                document.getElementById('registerConfirmPasswordError').textContent = 'Passwords do not match';
+                return;
+            }
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            if (users.find(u => u.email.toLowerCase() === email)) {
+                document.getElementById('registerEmailError').textContent = 'Email already registered';
+                return;
+            }
+            users.push({ id: Date.now(), name, email, password, role: 'traveler' });
+            localStorage.setItem('users', JSON.stringify(users));
+            showMessage('Account created! Please sign in.', 'success');
+            document.getElementById('loginEmail').value = email;
+            document.querySelectorAll('.auth-tabs .tab-btn')[0].click();
+        });
+
+        function toggleForgotPasswordModal() {
+            const m = document.getElementById('forgotPasswordModal');
+            m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+        }
+        document.getElementById('forgotPasswordForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+            if (email === ADMIN_EMAIL) {
+                document.getElementById('resetEmailError').textContent = 'Admin password cannot be reset via traveler form';
+                return;
+            }
+            const np = document.getElementById('newPassword').value;
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const idx = users.findIndex(u => u.email.toLowerCase() === email);
+            if (idx === -1) { document.getElementById('resetEmailError').textContent = 'Email not found'; return; }
+            users[idx].password = np;
+            localStorage.setItem('users', JSON.stringify(users));
+            toggleForgotPasswordModal();
+            showMessage('Password updated!', 'success');
+        });
+    </script>
+</body>
+</html>

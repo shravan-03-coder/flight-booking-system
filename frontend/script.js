@@ -1,0 +1,191 @@
+/* ============================================================================
+   SKYBOOK — SHARED APP UTILITIES & STRICT ADMIN RBAC
+   Admin access strictly locked to: admin123@gmail.com / admin123
+   ============================================================================ */
+
+const ADMIN_EMAIL = 'admin123@gmail.com';
+const ADMIN_PASS = 'admin123';
+
+const citiesList = [
+    'Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune',
+    'Ahmedabad', 'Jaipur', 'Lucknow', 'Kochi', 'Chandigarh', 'Guwahati',
+    'Srinagar', 'Bhubaneswar', 'Indore', 'Ranchi', 'Surat', 'Varanasi',
+    'Dubai', 'London', 'Singapore', 'Bangkok', 'Paris', 'Tokyo', 'New York',
+    'Los Angeles', 'Sydney'
+];
+
+function setupCityAutocomplete(inputId, dropdownId) {
+    const input = document.getElementById(inputId);
+    const dropdown = document.getElementById(dropdownId);
+    if (!input || !dropdown) return;
+
+    function render(query) {
+        dropdown.innerHTML = '';
+        const q = (query || '').trim().toLowerCase();
+        const matches = q
+            ? citiesList.filter(c => c.toLowerCase().includes(q) || (window.SkyData && SkyData.getCityCode(c).toLowerCase().includes(q)))
+            : citiesList;
+        if (!matches.length) { dropdown.style.display = 'none'; return; }
+        matches.slice(0, 10).forEach(city => {
+            const li = document.createElement('li');
+            const code = window.SkyData ? SkyData.getCityCode(city) : city.slice(0, 3).toUpperCase();
+            li.innerHTML = `<span>${city}</span><span class="code">${code}</span>`;
+            li.addEventListener('mousedown', function (e) {
+                e.preventDefault();
+                input.value = city;
+                dropdown.style.display = 'none';
+                input.dispatchEvent(new Event('change'));
+            });
+            dropdown.appendChild(li);
+        });
+        dropdown.style.display = 'block';
+    }
+    input.addEventListener('input', () => render(input.value));
+    input.addEventListener('focus', () => render(input.value));
+    input.addEventListener('blur', () => setTimeout(() => { dropdown.style.display = 'none'; }, 140));
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    setupCityAutocomplete('source', 'sourceDropdown');
+    setupCityAutocomplete('destination', 'destinationDropdown');
+    setupCityAutocomplete('heroSource', 'heroSourceDropdown');
+    setupCityAutocomplete('heroDest', 'heroDestDropdown');
+
+    ensureDemoAccounts();
+    updateUserDisplay();
+    applyRoleVisibility();
+
+    if (window.SkyData && !sessionStorage.getItem('skybook_pv_tracked_' + location.pathname)) {
+        SkyData.trackEvent('page_view', { page: location.pathname.split('/').pop() || 'index.html' });
+        sessionStorage.setItem('skybook_pv_tracked_' + location.pathname, '1');
+    }
+});
+
+function toggleMobileMenu() {
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenu) mobileMenu.classList.toggle('active');
+}
+
+document.addEventListener('click', function (event) {
+    const hamburger = document.querySelector('.hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenu && hamburger && !hamburger.contains(event.target) && !mobileMenu.contains(event.target)) {
+        mobileMenu.classList.remove('active');
+    }
+});
+
+// Ensure ONLY admin123@gmail.com exists as Admin (removes legacy admin@gmail.com)
+function ensureDemoAccounts() {
+    try {
+        let users = JSON.parse(localStorage.getItem('users') || '[]');
+        users = users.filter(u => u.email !== 'admin@gmail.com');
+        const adminIdx = users.findIndex(u => u.email === ADMIN_EMAIL);
+        if (adminIdx === -1) {
+            users.push({ id: 1001, name: 'Fleet Admin', email: ADMIN_EMAIL, password: ADMIN_PASS, role: 'admin' });
+        } else {
+            users[adminIdx].password = ADMIN_PASS;
+            users[adminIdx].role = 'admin';
+        }
+        if (!users.find(u => u.email === 'demo@skybook.com')) {
+            users.push({ id: 1002, name: 'Aarav Mehta', email: 'demo@skybook.com', password: 'demo123', role: 'traveler' });
+        }
+        localStorage.setItem('users', JSON.stringify(users));
+
+        // Revoke stale admin@gmail.com session if present
+        const cur = getCurrentUser();
+        if (cur && cur.email === 'admin@gmail.com') {
+            localStorage.removeItem('currentUser');
+        }
+    } catch (e) {}
+}
+
+function getCurrentUser() {
+    try { return JSON.parse(localStorage.getItem('currentUser')); }
+    catch (e) { return null; }
+}
+
+function isAdmin() {
+    const cur = getCurrentUser();
+    return Boolean(cur && String(cur.email).toLowerCase() === ADMIN_EMAIL && cur.isAdminVerified === true);
+}
+
+function applyRoleVisibility() {
+    const admin = isAdmin();
+    document.querySelectorAll('a[href="admin.html"]').forEach(link => {
+        link.style.display = admin ? '' : 'none';
+    });
+    document.querySelectorAll('.admin-only-el').forEach(el => {
+        el.style.display = admin ? '' : 'none';
+    });
+}
+
+function hideAdminLinks() { applyRoleVisibility(); }
+
+function updateUserDisplay() {
+    const cur = getCurrentUser();
+    const userDisplay = document.getElementById('userDisplay');
+    const navLoginBtn = document.getElementById('navLoginBtn');
+    const navLogoutBtn = document.getElementById('navLogoutBtn');
+
+    if (cur && userDisplay) {
+        userDisplay.textContent = isAdmin() ? `★ ${cur.name} (Admin)` : cur.name;
+        userDisplay.classList.toggle('admin-badge', isAdmin());
+        userDisplay.style.display = 'inline-block';
+    } else if (userDisplay) {
+        userDisplay.style.display = 'none';
+    }
+
+    if (cur) {
+        if (navLoginBtn) navLoginBtn.style.display = 'none';
+        if (navLogoutBtn) navLogoutBtn.style.display = 'inline-flex';
+    } else {
+        if (navLoginBtn) navLoginBtn.style.display = 'inline-flex';
+        if (navLogoutBtn) navLogoutBtn.style.display = 'none';
+    }
+}
+
+function handleLogout() {
+    localStorage.removeItem('currentUser');
+    sessionStorage.clear();
+    showMessage('Signed out successfully', 'info');
+    setTimeout(() => { window.location.href = 'login.html'; }, 420);
+}
+
+function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function showMessage(message, type = 'info') {
+    const msgDiv = document.createElement('div');
+    msgDiv.textContent = message;
+    const palette = {
+        success: { bg: 'rgba(16, 62, 58, 0.96)', border: 'rgba(84,196,178,0.5)', color: '#ecfdf9' },
+        error:   { bg: 'rgba(88, 28, 30, 0.96)', border: 'rgba(235,113,103,0.55)', color: '#ffebe9' },
+        info:    { bg: 'rgba(12, 30, 56, 0.96)', border: 'rgba(125,195,250,0.45)', color: '#edf5fd' }
+    }[type] || { bg: 'rgba(12, 30, 56, 0.96)', border: 'rgba(125,195,250,0.45)', color: '#edf5fd' };
+
+    msgDiv.style.cssText = `
+        position: fixed; top: 82px; right: 24px; z-index: 4500;
+        padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: 0.86rem;
+        background: ${palette.bg}; color: ${palette.color}; border: 1px solid ${palette.border};
+        backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(0,0,0,0.48);
+        animation: slideInRight 0.28s ease; max-width: 360px;
+    `;
+    document.body.appendChild(msgDiv);
+    setTimeout(() => { msgDiv.style.opacity = '0'; msgDiv.style.transition = 'opacity 0.25s'; setTimeout(() => msgDiv.remove(), 260); }, 2900);
+}
+
+function formatCurrency(amount) {
+    return window.SkyData ? SkyData.formatINR(amount) : '₹' + Math.round(Number(amount) || 0).toLocaleString('en-IN');
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+document.addEventListener('input', function (e) {
+    if (e.target.matches('input, select, textarea') && e.target.value.trim()) {
+        const errorMsg = e.target.nextElementSibling;
+        if (errorMsg && errorMsg.classList.contains('error-msg')) errorMsg.textContent = '';
+    }
+});

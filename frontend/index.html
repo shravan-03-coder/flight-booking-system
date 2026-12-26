@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyBook — Aviation Sky Flight Booking &amp; Fleet Explorer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">
+                <span class="logo-icon">✈</span>
+                <span class="logo-text">SkyBook</span>
+                <span class="logo-tag">Skyline</span>
+            </a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="booking.html" class="nav-link">Cabin Explorer</a>
+                <a href="my_bookings.html" class="nav-link">My Trips</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+            </div>
+            <div class="nav-auth">
+                <span id="userDisplay" class="user-display"></span>
+                <button id="navLogoutBtn" class="btn-logout btn-sm" style="display:none;" onclick="handleLogout()">Logout</button>
+                <a href="login.html" id="navLoginBtn" class="btn-cream btn-sm">Login / Register</a>
+            </div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html" class="mobile-link">Home</a>
+        <a href="search_flights.html" class="mobile-link">Flights</a>
+        <a href="booking.html" class="mobile-link">Cabin Explorer</a>
+        <a href="my_bookings.html" class="mobile-link">My Trips</a>
+        <a href="analytics.html" class="mobile-link">Analytics</a>
+        <a href="admin.html" class="mobile-link">Admin</a>
+        <a href="login.html" class="mobile-link">Login / Register</a>
+    </div>
+
+    <!-- Real Sky Hero with Live Cutaway Aircraft & Contrails -->
+    <section class="spatial-hero">
+        <div class="spatial-hero-stage"><canvas id="heroFuselageCanvas"></canvas></div>
+
+        <div class="spatial-hero-overlay">
+            <span class="hero-eyebrow">36,000 ft Above the Clouds · A320neo · 737 MAX · 787-9 · A380</span>
+            <h1>Step Inside Your Airplane Before You Fly</h1>
+            <p class="hero-sub">Glide across real commercial aircraft above drifting clouds — toggle Day, Sunset &amp; Night skies, explore every cabin class, and book synced seats flawlessly.</p>
+        </div>
+
+        <div class="hero-cabin-dock">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                <div class="cabin-switcher-pills">
+                    <button class="cabin-pill" data-cabin="suite">Royal Suite</button>
+                    <button class="cabin-pill active" data-cabin="business">Business</button>
+                    <button class="cabin-pill" data-cabin="economy">Economy</button>
+                </div>
+                <div class="sky-switcher-pills">
+                    <button class="sky-pill active" data-sky="day">Day Sky</button>
+                    <button class="sky-pill" data-sky="sunset">Sunset</button>
+                    <button class="sky-pill" data-sky="night">Night</button>
+                </div>
+            </div>
+
+            <form id="heroSearchForm" class="hero-quick-search">
+                <div class="form-group">
+                    <label for="heroSource">From</label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="heroSource" value="Mumbai" autocomplete="off" required>
+                        <ul id="heroSourceDropdown" class="dropdown-list" style="display:none;"></ul>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="heroDest">To</label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="heroDest" value="Delhi" autocomplete="off" required>
+                        <ul id="heroDestDropdown" class="dropdown-list" style="display:none;"></ul>
+                    </div>
+                </div>
+                <div class="form-group"><label for="heroDate">Departure</label><input type="date" id="heroDate" required></div>
+                <div class="form-group"><label for="heroPax">Pax</label><input type="number" id="heroPax" min="1" max="6" value="1" required></div>
+                <button type="submit" class="btn-cream">Search Flights →</button>
+            </form>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
+                <a href="booking.html?cabin=business" class="btn-sky btn-sm">Launch 3D Cabin Explorer</a>
+                <a href="my_bookings.html" class="btn-glass btn-sm">My Trips &amp; Passes</a>
+                <a href="analytics.html" class="btn-glass btn-sm">Flight Insights</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-strip" style="margin-top:-1.4rem;position:relative;z-index:5;">
+        <div class="stat-tile"><span class="stat-label">Active Routes</span><div class="stat-val" id="stRoutes">48</div><span class="stat-delta">India &amp; Global hubs</span></div>
+        <div class="stat-tile"><span class="stat-label">Aircraft Families</span><div class="stat-val">4</div><span class="stat-delta">A320 · 737 · 787 · A380</span></div>
+        <div class="stat-tile"><span class="stat-label">Cabin Classes</span><div class="stat-val">3</div><span class="stat-delta">Economy · Business · Suite</span></div>
+        <div class="stat-tile"><span class="stat-label">Live Seat Sync</span><div class="stat-val">100%</div><span class="stat-delta">Books &amp; cancels live</span></div>
+    </section>
+
+    <!-- Fleet Showcase -->
+    <section class="page-section" style="padding-bottom:1.5rem;">
+        <div class="section-header">
+            <span class="eyebrow">Commercial Fleet</span>
+            <h2>Tour Every Airplane in Our Sky</h2>
+            <p>Each route is mapped to an authentic aircraft model with matching engine count, wing geometry, and consistent seat map.</p>
+        </div>
+        <div class="fleet-grid" id="fleetGrid"></div>
+    </section>
+
+    <!-- Cabin Classes -->
+    <section class="page-section">
+        <div class="section-header">
+            <span class="eyebrow">Three Curated Cabins</span>
+            <h2>Crafted for Every Altitude</h2>
+        </div>
+        <div class="cabin-showcase-grid">
+            <article class="cabin-card"><canvas id="cardEconomy"></canvas><div class="cabin-card-body"><span class="pill-badge sky">Cabin 03 · 3–3</span><h3>Economy Classic</h3><p>Sky-blue LED ceiling cove, crisp headrests, wing views, and Row 15 extra legroom.</p><div class="cabin-specs"><span class="pill-badge">32" Pitch</span><a href="booking.html?cabin=economy" class="btn-glass btn-sm" style="margin-left:auto;">Explore →</a></div></div></article>
+            <article class="cabin-card"><canvas id="cardBusiness"></canvas><div class="cabin-card-body"><span class="pill-badge emerald">Cabin 02 · 2–2</span><h3>Business Class</h3><p>Plush emerald-teal velvet reclining armchairs flanked by wide panoramic sky windows.</p><div class="cabin-specs"><span class="pill-badge">46" Pitch</span><a href="booking.html?cabin=business" class="btn-emerald btn-sm" style="margin-left:auto;">Explore →</a></div></div></article>
+            <article class="cabin-card"><canvas id="cardSuite"></canvas><div class="cabin-card-body"><span class="pill-badge gold">Cabin 01 · 1–1</span><h3>Royal First Suite</h3><p>Private walnut &amp; brass sanctuary with lie-flat bed and serene quiet acoustics.</p><div class="cabin-specs"><span class="pill-badge">82" Suite</span><a href="booking.html?cabin=suite" class="btn-cream btn-sm" style="margin-left:auto;">Explore →</a></div></div></article>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section"><h4>SkyBook Skyline</h4><p>Interactive sky-themed flight booking with role-protected revenue intelligence and live multi-aircraft seat maps.</p></div>
+            <div class="footer-section"><h4>Explore</h4><ul><li><a href="search_flights.html">Search Flights</a></li><li><a href="booking.html">Cabin Explorer</a></li><li><a href="my_bookings.html">My Trips</a></li><li><a href="analytics.html">Flight Insights</a></li></ul></div>
+            <div class="footer-section"><h4>Contact</h4><p>info@skybook.com · +91 0000000003</p></div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2026 SkyBook. All rights reserved.</p></div>
+    </footer>
+
+    <script src="data-engine.js"></script>
+    <script src="spatial-cabin.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            const flights = SkyData.getAllFlights();
+            document.getElementById('stRoutes').textContent = flights.length;
+            const d = new Date(); d.setDate(d.getDate() + 7);
+            document.getElementById('heroDate').value = d.toISOString().split('T')[0];
+
+            // Fleet showcase cards
+            document.getElementById('fleetGrid').innerHTML = Object.values(SkyData.AIRCRAFT_TYPES).map(a => `
+                <a href="booking.html" onclick='sessionStorage.setItem("bookingData", JSON.stringify({ flightName: "${a.id === "a380" ? "AI901" : a.id === "b787" ? "AI801" : a.id === "b737max" ? "SG301" : "AI101"}", passengers: 1 }))' class="fleet-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="pill-badge sky">${a.category}</span>
+                        <span class="mono" style="font-size:0.74rem;color:var(--gold);">${a.engines} Engines</span>
+                    </div>
+                    <h4>${a.name}</h4>
+                    <p style="font-size:0.84rem;color:var(--text-muted);">${a.highlight}</p>
+                    <div class="mono" style="font-size:0.72rem;color:var(--text-dim);margin-top:auto;padding-top:6px;">${a.cruiseAlt} · ${a.cruiseSpeed} · ${a.rangeKm.toLocaleString('en-IN')} km</div>
+                </a>
+            `).join('');
+
+            const seats = SkyData.generateCabinSeats(flights.find(f => f.flight_name === 'AI901') || flights[0], 'a380');
+            const heroExp = SkySpatial.createFuselageExplorer(document.getElementById('heroFuselageCanvas'), {
+                seats, selectedSeats: ['6A'], aircraftId: 'a380', skyMood: 'day', activeCabin: 'business', interactive: false, autoCruise: true
+            });
+            document.querySelectorAll('.hero-cabin-dock .cabin-pill').forEach(btn => btn.addEventListener('click', () => {
+                document.querySelectorAll('.hero-cabin-dock .cabin-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active'); heroExp.focusCabin(btn.dataset.cabin);
+            }));
+            document.querySelectorAll('.hero-cabin-dock .sky-pill').forEach(btn => btn.addEventListener('click', () => {
+                document.querySelectorAll('.hero-cabin-dock .sky-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active'); heroExp.setSkyMood(btn.dataset.sky);
+            }));
+
+            SkySpatial.drawCabinPreviewCard(document.getElementById('cardEconomy'), 'economy');
+            SkySpatial.drawCabinPreviewCard(document.getElementById('cardBusiness'), 'business');
+            SkySpatial.drawCabinPreviewCard(document.getElementById('cardSuite'), 'suite');
+
+            document.getElementById('heroSearchForm').addEventListener('submit', e => {
+                e.preventDefault();
+                location.href = `search_flights.html?${new URLSearchParams({
+                    from: document.getElementById('heroSource').value.trim(),
+                    to: document.getElementById('heroDest').value.trim(),
+                    date: document.getElementById('heroDate').value,
+                    pax: document.getElementById('heroPax').value
+                })}`;
+            });
+        });
+    </script>
+</body>
+</html>

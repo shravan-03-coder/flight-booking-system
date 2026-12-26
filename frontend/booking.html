@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spatial Cabin &amp; Seat Booking - SkyBook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">
+                <span class="logo-icon">✈</span>
+                <span class="logo-text">SkyBook</span>
+                <span class="logo-tag">Skyline</span>
+            </a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="booking.html" class="nav-link active">Cabin Explorer</a>
+                <a href="my_bookings.html" class="nav-link">My Trips</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+            </div>
+            <div class="nav-auth">
+                <span id="userDisplay" class="user-display"></span>
+                <button id="navLogoutBtn" class="btn-logout btn-sm" style="display:none;" onclick="handleLogout()">Logout</button>
+                <a href="login.html" id="navLoginBtn" class="btn-cream btn-sm">Sign In</a>
+            </div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html" class="mobile-link">Home</a>
+        <a href="search_flights.html" class="mobile-link">Flights</a>
+        <a href="booking.html" class="mobile-link">Cabin Explorer</a>
+        <a href="my_bookings.html" class="mobile-link">My Trips</a>
+        <a href="analytics.html" class="mobile-link">Analytics</a>
+        <a href="admin.html" class="mobile-link">Admin</a>
+    </div>
+
+    <!-- Real Sky Cutaway Aircraft Explorer -->
+    <section class="spatial-booking-shell">
+        <div class="spatial-stage-wrap">
+            <canvas id="fuselageCanvas"></canvas>
+
+            <div class="spatial-hud-top">
+                <div class="hud-flight-badge">
+                    <div>
+                        <div class="route-text" id="hudRoute">BOM → DEL · AI101</div>
+                        <div class="sub" id="hudMeta">Airbus A320neo · 36,000 ft · Select 1 seat</div>
+                    </div>
+                    <span class="pill-badge sky" id="hudAvailPill">— open</span>
+                </div>
+
+                <!-- Sky Mood + Aircraft Picker -->
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <select id="aircraftSwitcher" title="Switch aircraft type" style="width:auto;padding:0.42rem 0.85rem;font-size:0.78rem;border-radius:999px;background:rgba(7,20,38,0.82);border-color:var(--sky-border);">
+                        <option value="a320neo">Airbus A320neo (2-Eng)</option>
+                        <option value="b737max">Boeing 737 MAX 8 (2-Eng)</option>
+                        <option value="b787">Boeing 787-9 Dreamliner</option>
+                        <option value="a380">Airbus A380-800 (4-Eng)</option>
+                    </select>
+                    <div class="sky-switcher-pills">
+                        <button class="sky-pill active" data-sky="day">Day</button>
+                        <button class="sky-pill" data-sky="sunset">Sunset</button>
+                        <button class="sky-pill" data-sky="night">Night</button>
+                    </div>
+                </div>
+
+                <!-- Heatmap Overlays (Rev Yield hidden from non-admins!) -->
+                <div class="overlay-toggle-pills">
+                    <button class="overlay-pill active" data-overlay="seats">Cabin View</button>
+                    <button class="overlay-pill" data-overlay="occupancy">Occupancy %</button>
+                    <button class="overlay-pill" data-overlay="comfort">Comfort</button>
+                    <button class="overlay-pill" data-overlay="noise">Quiet dB</button>
+                    <button class="overlay-pill admin-only-el" data-overlay="yield" style="display:none;">Rev Yield ★</button>
+                </div>
+            </div>
+
+            <div class="spatial-cabin-caption" id="cabinCaption">
+                <div class="cap-kicker" id="capKicker">CABIN 02 · EMERALD VELVET</div>
+                <div class="cap-title" id="capTitle">Business Class</div>
+                <div class="cap-sub" id="capSub">Click any available seat to inspect its window view inside</div>
+            </div>
+
+            <div class="seat-float-card" id="seatFloatCard"></div>
+
+            <div class="spatial-hint-bar" id="hintBar">
+                Drag aircraft horizontally to tour cabins · Click any seat to enter 1st-person sky view
+            </div>
+
+            <div class="spatial-hud-bottom">
+                <div class="cabin-switcher-pills">
+                    <button class="cabin-pill" data-cabin="suite">Royal Suite</button>
+                    <button class="cabin-pill active" data-cabin="business">Business</button>
+                    <button class="cabin-pill" data-cabin="economy">Economy</button>
+                </div>
+                <button class="btn-cream" id="openSelectedPovBtn" onclick="openActivePreview()">Preview Seat 6A Inside →</button>
+                <a href="#checkoutWorkspace" class="btn-glass btn-sm">Checkout ↓</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lower Workspace -->
+    <section class="booking-workspace" id="checkoutWorkspace">
+        <div>
+            <!-- Live Aircraft Specification Strip -->
+            <div class="booking-card-panel" style="padding:1.2rem 1.5rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;">
+                    <div>
+                        <span class="pill-badge sky" id="specCat">Narrow-body</span>
+                        <strong style="font-family:var(--font-serif);font-size:1.45rem;color:#fff;margin-left:8px;" id="specName">Airbus A320neo</strong>
+                        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:3px;" id="specHighlight">Quiet LEAP engines · Ideal for domestic trunk routes</div>
+                    </div>
+                    <div class="mono" style="font-size:0.78rem;color:var(--sky-bright);display:flex;gap:14px;flex-wrap:wrap;" id="specStats"></div>
+                </div>
+            </div>
+
+            <div class="booking-card-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;margin-bottom:0.75rem;">
+                    <div>
+                        <span class="pill-badge emerald">TOPSIS Smart Ranking</span>
+                        <h2 style="margin-top:0.3rem;">Recommended Best Seats</h2>
+                    </div>
+                    <select id="recProfile" style="width:auto;padding:0.42rem 0.9rem;font-size:0.82rem;" onchange="renderRecommendations()">
+                        <option value="balanced">Balanced Comfort &amp; Value</option>
+                        <option value="quiet">Quietest Zone (Low dB)</option>
+                        <option value="value">Lowest Fare First</option>
+                        <option value="luxury">Maximum Luxury &amp; Pitch</option>
+                    </select>
+                </div>
+                <div class="rec-seat-list" id="recSeatList"></div>
+            </div>
+
+            <div class="booking-card-panel">
+                <h2>Passenger Details</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">
+                    Selected seat(s): <strong id="selectedSeatBadges" style="color:var(--gold);">None yet</strong>
+                    &nbsp;·&nbsp; Required: <strong id="seatsNeeded">1</strong>
+                </p>
+                <div id="passengerForms"></div>
+            </div>
+        </div>
+
+        <aside>
+            <div class="booking-card-panel" style="position:sticky;top:84px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <h2 style="margin:0;">Journey Summary</h2>
+                    <span class="pill-badge emerald" id="summarySignal">FAIR PRICE</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-item"><span>Flight</span><strong id="flightNameDisplay">—</strong></div>
+                <div class="summary-item"><span>Aircraft</span><strong id="aircraftDisplay">—</strong></div>
+                <div class="summary-item"><span>Route</span><strong id="routeDisplay">—</strong></div>
+                <div class="summary-item"><span>Distance</span><strong id="distanceDisplay">—</strong></div>
+                <div class="summary-item"><span>Selected Seats</span><strong id="seatsSummaryDisplay">—</strong></div>
+                <div class="summary-item"><span>Estimated CO₂</span><strong id="co2SummaryDisplay">—</strong></div>
+                <div class="summary-divider"></div>
+                <div id="seatPriceBreakdown" style="font-size:0.83rem;color:var(--text-dim);margin-bottom:0.45rem;"></div>
+                <div class="summary-item total"><span>Total Fare</span><span id="totalPriceDisplay">₹0</span></div>
+                <p id="upgradeHint" style="font-size:0.78rem;color:var(--sky-bright);margin:0.45rem 0 1.1rem;"></p>
+
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method</label>
+                        <select id="paymentMethod" required>
+                            <option value="upi">UPI / GPay / PhonePe</option>
+                            <option value="credit_card">Credit Card</option>
+                            <option value="debit_card">Debit Card</option>
+                            <option value="net_banking">Net Banking</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+                        <input type="checkbox" id="termsCheckbox" checked required style="width:auto;">
+                        <label for="termsCheckbox" style="margin:0;text-transform:none;letter-spacing:0;font-size:0.82rem;color:var(--text-muted);">I agree to carriage terms &amp; fare rules</label>
+                    </div>
+                    <button type="submit" class="btn-cream" style="width:100%;padding:0.88rem;">Confirm &amp; Issue Boarding Pass →</button>
+                    <a href="search_flights.html" class="btn-glass" style="width:100%;margin-top:0.6rem;">← Change Flight</a>
+                </form>
+            </div>
+        </aside>
+    </section>
+
+    <!-- First-Person Cabin POV Modal -->
+    <div class="pov-modal" id="povModal">
+        <canvas id="povCanvas"></canvas>
+        <div class="pov-top-bar">
+            <div class="pov-title-pill">
+                <div class="pt-kicker" id="povKicker">BUSINESS CLASS · WINDOW ARMCHAIR</div>
+                <div class="pt-main" id="povTitle">Seat 6A Inside View</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <div class="sky-switcher-pills">
+                    <button class="sky-pill active" data-pov-sky="day">Day</button>
+                    <button class="sky-pill" data-pov-sky="sunset">Sunset</button>
+                    <button class="sky-pill" data-pov-sky="night">Night</button>
+                </div>
+                <div class="pov-metrics-chip" id="povMetrics"></div>
+            </div>
+        </div>
+        <div class="pov-bottom-dock">
+            <div class="pov-look-hint">Move cursor or drag to look around the cabin &amp; live sky window</div>
+            <div class="pov-pill-row">
+                <button class="btn-glass" onclick="closePOV()">← Back to aircraft</button>
+                <button class="btn-cream" id="povBookBtn" onclick="chooseSeatFromPOV()">Choose seat →</button>
+                <button class="btn-glass" id="povUpsellBtn" onclick="upsellFromPOV()">Want more? Royal Suite →</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data-engine.js"></script>
+    <script src="spatial-cabin.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let activeFlight = null, activeAircraftId = 'a320neo', currentSky = 'day';
+        let cabinSeats = [], selectedSeats = [], passengerCount = 1, focusedSeat = null;
+        let fuselageExplorer = null, povController = null;
+
+        const CABIN_COPY = {
+            suite:    { kicker: 'CABIN 01 · WALNUT & BRASS', title: 'Royal Suite', sub: 'Private lie-flat sky suite with diamond brass paneling' },
+            business: { kicker: 'CABIN 02 · EMERALD VELVET', title: 'Business Class', sub: 'Wide 2–2 reclining armchairs beside panoramic sky windows' },
+            economy:  { kicker: 'CABIN 03 · SKY LED CABIN',  title: 'Economy Class', sub: 'Crisp aviation seating · Row 15 features extra legroom' }
+        };
+
+        function syncAircraftSpecs() {
+            const spec = SkyData.AIRCRAFT_TYPES[activeAircraftId] || SkyData.AIRCRAFT_TYPES.a320neo;
+            document.getElementById('specCat').textContent = spec.category;
+            document.getElementById('specName').textContent = spec.name;
+            document.getElementById('specHighlight').textContent = spec.highlight;
+            document.getElementById('specStats').innerHTML = `
+                <span>${spec.engines} Engines</span>
+                <span>${spec.cruiseAlt}</span>
+                <span>${spec.cruiseSpeed}</span>
+                <span>${spec.rangeKm.toLocaleString('en-IN')} km range</span>
+            `;
+            document.getElementById('aircraftDisplay').textContent = spec.name;
+            document.getElementById('aircraftSwitcher').value = activeAircraftId;
+            const openCount = cabinSeats.filter(s => !s.booked).length;
+            document.getElementById('hudAvailPill').textContent = `${openCount} / ${cabinSeats.length} open`;
+            document.getElementById('hudMeta').textContent = `${spec.shortName} · ${spec.cruiseAlt} · Select ${passengerCount} seat(s)`;
+        }
+
+        function setSkyMood(mood) {
+            currentSky = mood;
+            document.querySelectorAll('[data-sky], [data-pov-sky]').forEach(b => {
+                b.classList.toggle('active', (b.dataset.sky || b.dataset.povSky) === mood);
+            });
+            if (fuselageExplorer) fuselageExplorer.setSkyMood(mood);
+            if (povController) povController.setSkyMood(mood);
+        }
+
+        window.addEventListener('load', () => {
+            const stored = JSON.parse(sessionStorage.getItem('bookingData') || 'null');
+            const allFlights = SkyData.getAllFlights();
+            activeFlight = (stored && allFlights.find(f => f.flight_name === stored.flightName)) || allFlights[0];
+            passengerCount = stored ? Math.max(1, Math.min(6, Number(stored.passengers) || 1)) : 1;
+            activeAircraftId = activeFlight.aircraft || SkyData.pickAircraftForFlight(activeFlight);
+
+            cabinSeats = SkyData.generateCabinSeats(activeFlight, activeAircraftId);
+            focusedSeat = cabinSeats.find(s => s.cabin === 'business' && !s.booked) || cabinSeats.find(s => !s.booked);
+
+            document.getElementById('hudRoute').textContent = `${activeFlight.sourceCode} → ${activeFlight.destCode} · ${activeFlight.flight_name}`;
+            document.getElementById('flightNameDisplay').textContent = `${activeFlight.flight_name} (${activeFlight.airline})`;
+            document.getElementById('routeDisplay').textContent = `${activeFlight.source} → ${activeFlight.destination}`;
+            document.getElementById('distanceDisplay').textContent = `${activeFlight.distanceKm.toLocaleString('en-IN')} km`;
+            document.getElementById('seatsNeeded').textContent = passengerCount;
+
+            const fc = SkyData.forecastPriceSeries(activeFlight);
+            const sigEl = document.getElementById('summarySignal');
+            sigEl.textContent = `${fc.signal} · ${fc.confidence}%`;
+            sigEl.className = `pill-badge ${fc.signal === 'BUY NOW' ? 'emerald' : fc.signal === 'WAIT' ? 'danger' : 'gold'}`;
+
+            syncAircraftSpecs();
+
+            fuselageExplorer = SkySpatial.createFuselageExplorer(document.getElementById('fuselageCanvas'), {
+                seats: cabinSeats, selectedSeats, aircraftId: activeAircraftId,
+                skyMood: currentSky, activeCabin: 'business', overlayMode: 'seats',
+                floatCardEl: document.getElementById('seatFloatCard'),
+                onCabinChange: id => syncCabinUI(id),
+                onSelectSeat: seat => {
+                    if (seat.booked) {
+                        showMessage(seat.userBooked ? `You already booked seat ${seat.id}` : `Seat ${seat.id} is already occupied`, 'error');
+                        return;
+                    }
+                    focusedSeat = seat;
+                    document.getElementById('openSelectedPovBtn').textContent = `Preview Seat ${seat.id} Inside →`;
+                    openPOV(seat);
+                }
+            });
+
+            povController = SkySpatial.createCabinPOVController(document.getElementById('povCanvas'));
+
+            // Aircraft switcher (flawless consistent seats for every model!)
+            document.getElementById('aircraftSwitcher').addEventListener('change', e => {
+                activeAircraftId = e.target.value;
+                selectedSeats = [];
+                cabinSeats = SkyData.generateCabinSeats(activeFlight, activeAircraftId);
+                focusedSeat = cabinSeats.find(s => !s.booked);
+                fuselageExplorer.setSelectedSeats([]);
+                fuselageExplorer.setAircraft(activeAircraftId, cabinSeats);
+                syncAircraftSpecs();
+                renderRecommendations();
+                generatePassengerForms();
+                updateSummary();
+                showMessage(`Switched cabin layout to ${SkyData.AIRCRAFT_TYPES[activeAircraftId].name}`, 'info');
+            });
+
+            // Sky mood toggles
+            document.querySelectorAll('[data-sky]').forEach(b => b.addEventListener('click', () => setSkyMood(b.dataset.sky)));
+            document.querySelectorAll('[data-pov-sky]').forEach(b => b.addEventListener('click', () => setSkyMood(b.dataset.povSky)));
+
+            // Cabin pills
+            document.querySelectorAll('.cabin-pill').forEach(btn => btn.addEventListener('click', () => {
+                const c = btn.dataset.cabin;
+                fuselageExplorer.focusCabin(c); syncCabinUI(c);
+                const s = cabinSeats.find(x => x.cabin === c && !x.booked);
+                if (s) { focusedSeat = s; document.getElementById('openSelectedPovBtn').textContent = `Preview Seat ${s.id} Inside →`; }
+            }));
+
+            // Heatmap overlays
+            document.querySelectorAll('.overlay-pill').forEach(btn => btn.addEventListener('click', () => {
+                document.querySelectorAll('.overlay-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                fuselageExplorer.setOverlayMode(btn.dataset.overlay);
+            }));
+
+            const params = new URLSearchParams(location.search);
+            const initCabin = params.get('cabin');
+            if (initCabin && CABIN_COPY[initCabin]) {
+                fuselageExplorer.focusCabin(initCabin, true); syncCabinUI(initCabin);
+                focusedSeat = cabinSeats.find(s => s.cabin === initCabin && !s.booked) || focusedSeat;
+            }
+            if (focusedSeat) document.getElementById('openSelectedPovBtn').textContent = `Preview Seat ${focusedSeat.id} Inside →`;
+
+            generatePassengerForms(); renderRecommendations(); updateSummary();
+            SkyData.trackEvent('cabin_explore', { flight: activeFlight.flight_name, aircraft: activeAircraftId });
+        });
+
+        function syncCabinUI(cabinId) {
+            document.querySelectorAll('.cabin-pill').forEach(b => b.classList.toggle('active', b.dataset.cabin === cabinId));
+            const copy = CABIN_COPY[cabinId] || CABIN_COPY.business;
+            document.getElementById('capKicker').textContent = copy.kicker;
+            document.getElementById('capTitle').textContent = copy.title;
+            document.getElementById('capSub').textContent = copy.sub;
+        }
+
+        function openActivePreview() { if (focusedSeat) openPOV(focusedSeat); }
+
+        function openPOV(seat) {
+            focusedSeat = seat;
+            const tier = SkyData.CABIN_TIERS[seat.cabin];
+            document.getElementById('povKicker').textContent = `${SkyData.AIRCRAFT_TYPES[activeAircraftId].shortName} · ${tier.fullName} · ${seat.position}`;
+            document.getElementById('povTitle').textContent = `Seat ${seat.id} Sky View`;
+            document.getElementById('povMetrics').innerHTML = `
+                <span>Pitch <strong>${seat.legroom}"</strong></span>
+                <span>Recline <strong>${tier.reclineDeg}°</strong></span>
+                <span>Noise <strong>${seat.noiseDb} dB</strong></span>
+                <span>Comfort <strong>${seat.comfort}/100</strong></span>
+            `;
+            document.getElementById('povBookBtn').textContent = selectedSeats.includes(seat.id)
+                ? `Remove seat ${seat.id}`
+                : `Choose seat ${seat.id} · ${SkyData.formatINR(seat.price)}`;
+            const up = document.getElementById('povUpsellBtn');
+            up.textContent = seat.cabin === 'economy' ? 'Want more? Business Class →' : seat.cabin === 'business' ? 'Want more? Royal Suite →' : 'Compare Business Class →';
+            up.dataset.target = seat.cabin === 'economy' ? 'business' : seat.cabin === 'business' ? 'suite' : 'business';
+            document.getElementById('povModal').classList.add('open');
+            povController.open(seat, currentSky);
+            SkyData.trackEvent('pov_preview', { flight: activeFlight.flight_name, seat: seat.id });
+        }
+        function closePOV() { document.getElementById('povModal').classList.remove('open'); povController.close(); }
+        function upsellFromPOV() {
+            const next = document.getElementById('povUpsellBtn').dataset.target || 'suite';
+            const seat = cabinSeats.find(s => s.cabin === next && !s.booked);
+            if (seat) { fuselageExplorer.focusCabin(next); syncCabinUI(next); openPOV(seat); }
+        }
+        function chooseSeatFromPOV() {
+            if (!focusedSeat) return;
+            toggleSeatSelection(focusedSeat.id);
+            closePOV();
+            document.getElementById('checkoutWorkspace').scrollIntoView({ behavior: 'smooth' });
+        }
+        function toggleSeatSelection(seatId) {
+            const seat = cabinSeats.find(s => s.id === seatId);
+            if (!seat || seat.booked) return;
+            if (selectedSeats.includes(seatId)) {
+                selectedSeats = selectedSeats.filter(id => id !== seatId);
+                showMessage(`Removed seat ${seatId}`, 'info');
+            } else {
+                if (selectedSeats.length >= passengerCount) {
+                    const rm = selectedSeats.shift();
+                    showMessage(`Replaced ${rm} with ${seatId}`, 'info');
+                } else showMessage(`Selected seat ${seatId} on ${SkyData.AIRCRAFT_TYPES[activeAircraftId].shortName}`, 'success');
+                selectedSeats.push(seatId);
+                SkyData.trackEvent('seat_select', { flight: activeFlight.flight_name, seat: seatId });
+            }
+            fuselageExplorer.setSelectedSeats(selectedSeats);
+            updateSummary(); generatePassengerForms();
+        }
+        function renderRecommendations() {
+            const profile = document.getElementById('recProfile').value;
+            const wm = {
+                balanced: { comfort: 0.4, quiet: 0.25, value: 0.25, window: 0.1 },
+                quiet: { comfort: 0.25, quiet: 0.55, value: 0.1, window: 0.1 },
+                value: { comfort: 0.15, quiet: 0.15, value: 0.6, window: 0.1 },
+                luxury: { comfort: 0.65, quiet: 0.2, value: 0.0, window: 0.15 }
+            };
+            const top = SkyData.recommendSeats(cabinSeats, wm[profile]).slice(0, 4);
+            document.getElementById('recSeatList').innerHTML = top.map((s, i) => `
+                <div class="rec-seat-item" onclick="jumpToSeat('${s.id}')">
+                    <div style="display:flex;align-items:center;gap:11px;">
+                        <span class="pill-badge ${i === 0 ? 'gold' : 'sky'}">#${i+1} · ${s.recScore} pts</span>
+                        <div>
+                            <strong class="mono" style="color:#fff;">${s.id}</strong>
+                            <span style="color:var(--text-muted);font-size:0.83rem;"> · ${SkyData.CABIN_TIERS[s.cabin].label} · ${s.position}</span>
+                            <div style="font-size:0.73rem;color:var(--text-dim);">Comfort ${s.comfort} · ${s.noiseDb} dB · ${s.legroom}" pitch</div>
+                        </div>
+                    </div>
+                    <strong class="mono" style="color:var(--gold);">${SkyData.formatINR(s.price)}</strong>
+                </div>
+            `).join('');
+        }
+        function jumpToSeat(id) {
+            const s = cabinSeats.find(x => x.id === id);
+            if (!s) return;
+            fuselageExplorer.focusCabin(s.cabin); syncCabinUI(s.cabin); openPOV(s);
+        }
+        function generatePassengerForms() {
+            const cur = getCurrentUser();
+            const container = document.getElementById('passengerForms');
+            const prev = [];
+            for (let i = 1; i <= passengerCount; i++) {
+                prev.push({
+                    name: document.getElementById('passengerName' + i)?.value || (i === 1 && cur ? cur.name : ''),
+                    email: document.getElementById('passengerEmail' + i)?.value || (i === 1 && cur ? cur.email : ''),
+                    phone: document.getElementById('passengerPhone' + i)?.value || ''
+                });
+            }
+            container.innerHTML = '';
+            for (let i = 1; i <= passengerCount; i++) {
+                const tag = selectedSeats[i-1] ? `Seat ${selectedSeats[i-1]}` : 'Select above';
+                container.innerHTML += `
+                    <div class="passenger-form">
+                        <h3><span>Passenger ${i}</span><span class="pill-badge gold">${tag}</span></h3>
+                        <div class="form-row">
+                            <div class="form-group"><label for="passengerName${i}">Full Name</label><input type="text" id="passengerName${i}" value="${prev[i-1].name}" placeholder="e.g., Aarav Mehta" required></div>
+                            <div class="form-group"><label for="passengerEmail${i}">Email</label><input type="email" id="passengerEmail${i}" value="${prev[i-1].email}" placeholder="traveler@email.com" required></div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;"><label for="passengerPhone${i}">Mobile Number</label><input type="tel" id="passengerPhone${i}" value="${prev[i-1].phone}" placeholder="+91 98765 43210" required></div>
+                    </div>`;
+            }
+        }
+        function updateSummary() {
+            const seatsObj = selectedSeats.map(id => cabinSeats.find(s => s.id === id)).filter(Boolean);
+            const total = seatsObj.reduce((s, x) => s + x.price, 0);
+            const totalCo2 = seatsObj.reduce((s, x) => s + SkyData.calcCO2Kg(activeFlight.distanceKm, x.cabin), 0);
+            document.getElementById('selectedSeatBadges').textContent = selectedSeats.length ? selectedSeats.join(', ') : 'None yet';
+            document.getElementById('seatsSummaryDisplay').textContent = selectedSeats.length ? selectedSeats.join(', ') : '—';
+            document.getElementById('co2SummaryDisplay').textContent = totalCo2 ? `${totalCo2} kg CO₂` : `${activeFlight.co2Kg * passengerCount} kg (est.)`;
+            document.getElementById('totalPriceDisplay').textContent = SkyData.formatINR(total);
+            document.getElementById('seatPriceBreakdown').innerHTML = seatsObj.map(s => `<div style="display:flex;justify-content:space-between;"><span>${s.id} · ${SkyData.CABIN_TIERS[s.cabin].label}</span><span>${SkyData.formatINR(s.price)}</span></div>`).join('');
+            document.getElementById('upgradeHint').textContent = seatsObj.length ? 'Seats lock immediately upon confirmation — cancel anytime in My Trips.' : 'Click any seat in the aircraft above to preview & reserve it.';
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', e => {
+            e.preventDefault();
+            if (selectedSeats.length !== passengerCount) {
+                showMessage(`Please select ${passengerCount} seat(s) from the aircraft cutaway above`, 'error');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            const passengers = [];
+            for (let i = 1; i <= passengerCount; i++) {
+                const seatObj = cabinSeats.find(s => s.id === selectedSeats[i-1]);
+                passengers.push({
+                    name: document.getElementById('passengerName' + i).value.trim(),
+                    email: document.getElementById('passengerEmail' + i).value.trim(),
+                    phone: document.getElementById('passengerPhone' + i).value.trim(),
+                    seat: seatObj.id, cabin: seatObj.cabin,
+                    cabinLabel: SkyData.CABIN_TIERS[seatObj.cabin].fullName,
+                    cabinBadge: SkyData.CABIN_TIERS[seatObj.cabin].badge,
+                    seatPrice: seatObj.price
+                });
+            }
+            // Persist seats as BOOKED so every airplane stays 100% consistent!
+            SkyData.markSeatsBooked(activeFlight.flight_name, selectedSeats);
+
+            const totalPrice = passengers.reduce((s, p) => s + p.seatPrice, 0);
+            const co2Total = passengers.reduce((s, p) => s + SkyData.calcCO2Kg(activeFlight.distanceKm, p.cabin), 0);
+            const cur = getCurrentUser() || { id: 0, name: passengers[0].name, email: passengers[0].email };
+            const booking = {
+                bookingId: 'SB' + String(Date.now()).slice(-7),
+                userId: cur.id, userName: cur.name, userEmail: cur.email,
+                flightName: activeFlight.flight_name, airline: activeFlight.airline,
+                aircraft: activeAircraftId, aircraftName: SkyData.AIRCRAFT_TYPES[activeAircraftId].name,
+                source: activeFlight.source, destination: activeFlight.destination,
+                sourceCode: activeFlight.sourceCode, destCode: activeFlight.destCode,
+                departureTime: activeFlight.departureLabel, arrivalTime: activeFlight.arrivalLabel,
+                duration: activeFlight.duration, distanceKm: activeFlight.distanceKm,
+                co2Kg: co2Total, primaryCabin: passengers[0].cabinLabel, cabinBadge: passengers[0].cabinBadge,
+                price: Math.round(totalPrice / passengerCount), totalPrice,
+                passengers, seats: selectedSeats.slice(),
+                paymentMethod: document.getElementById('paymentMethod').value,
+                bookingDate: new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })
+            };
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            sessionStorage.setItem('currentBooking', JSON.stringify(booking));
+            SkyData.trackEvent('booking_confirmed', { flight: activeFlight.flight_name, aircraft: activeAircraftId, totalPrice });
+            window.location.href = 'confirmation.html';
+        });
+    </script>
+</body>
+</html>

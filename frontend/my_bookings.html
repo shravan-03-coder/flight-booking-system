@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Trips &amp; Boarding Passes - SkyBook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">
+                <span class="logo-icon">✈</span>
+                <span class="logo-text">SkyBook</span>
+                <span class="logo-tag">Trips</span>
+            </a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="booking.html" class="nav-link">Cabin Explorer</a>
+                <a href="my_bookings.html" class="nav-link active">My Trips</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+            </div>
+            <div class="nav-auth">
+                <span id="userDisplay" class="user-display"></span>
+                <button id="navLogoutBtn" class="btn-logout btn-sm" style="display:none;" onclick="handleLogout()">Logout</button>
+                <a href="login.html" id="navLoginBtn" class="btn-cream btn-sm">Sign In</a>
+            </div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <section class="page-section" style="padding-top:2.8rem;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+            <div>
+                <span class="pill-badge sky">Saved Boarding Passes</span>
+                <h1 style="font-family:var(--font-serif);font-size:clamp(2.2rem,4.5vw,3.4rem);color:#fff;margin-top:0.3rem;">My Trips</h1>
+                <p style="color:var(--text-muted);">View your boarding passes or cancel a flight — cancelled seats are instantly released back to the airplane seat map.</p>
+            </div>
+            <a href="search_flights.html" class="btn-cream">+ Book Another Flight</a>
+        </div>
+
+        <div id="tripsList" class="flights-list"></div>
+        <div id="noTrips" class="glass-panel" style="padding:3rem;text-align:center;display:none;">
+            <h3 style="font-family:var(--font-serif);font-size:1.8rem;color:#fff;margin-bottom:0.5rem;">No journeys booked yet</h3>
+            <p style="color:var(--text-muted);margin-bottom:1.4rem;">Tour our aircraft cabins above the clouds and reserve your first seat.</p>
+            <a href="booking.html" class="btn-cream">Launch Cabin Explorer →</a>
+        </div>
+    </section>
+
+    <script src="data-engine.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function renderTrips() {
+            const cur = getCurrentUser();
+            const all = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const mine = isAdmin() ? all : (cur ? all.filter(b => b.userEmail === cur.email || b.userId === cur.id || !b.userEmail) : all);
+            const list = document.getElementById('tripsList');
+            const empty = document.getElementById('noTrips');
+            if (!mine.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            list.innerHTML = mine.slice().reverse().map(b => `
+                <article class="flight-card">
+                    <div class="fc-left">
+                        <h3>${b.flightName} <span class="pill-badge gold">${b.primaryCabin || 'Economy'}</span></h3>
+                        <div class="fc-airline">${b.aircraftName || 'Airbus A320neo'} · Ref <span class="mono">${b.bookingId}</span></div>
+                        <div class="fc-badges">
+                            <span class="pill-badge sky">Seat(s): ${(b.seats || []).join(', ')}</span>
+                            <span class="pill-badge">${b.co2Kg || 120} kg CO₂</span>
+                            <span class="pill-badge emerald">Confirmed</span>
+                        </div>
+                    </div>
+                    <div class="fc-timeline">
+                        <div class="fc-time-col"><div class="t">${b.departureTime || '—'}</div><div class="c">${b.sourceCode || 'DEP'}</div></div>
+                        <div class="fc-arc"><span>${b.duration || '—'}</span><div class="fc-arc-line"></div><span>${b.bookingDate}</span></div>
+                        <div class="fc-time-col"><div class="t">${b.arrivalTime || '—'}</div><div class="c">${b.destCode || 'ARR'}</div></div>
+                    </div>
+                    <div class="fc-right">
+                        <div class="fc-price">${SkyData.formatINR(b.totalPrice)}</div>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end;">
+                            <button class="btn-sky btn-sm" onclick="openBoardingPass('${b.bookingId}')">Boarding Pass</button>
+                            <button class="btn-delete btn-sm" onclick="cancelTrip('${b.bookingId}')">Cancel</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+        function openBoardingPass(id) {
+            const all = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const b = all.find(x => x.bookingId === id);
+            if (!b) return;
+            sessionStorage.setItem('currentBooking', JSON.stringify(b));
+            window.location.href = 'confirmation.html';
+        }
+        function cancelTrip(id) {
+            let all = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const target = all.find(x => x.bookingId === id);
+            if (target) {
+                // Release seats live back onto the aircraft cutaway!
+                SkyData.releaseSeats(target.flightName, target.seats || []);
+            }
+            all = all.filter(x => x.bookingId !== id);
+            localStorage.setItem('bookings', JSON.stringify(all));
+            renderTrips();
+            showMessage('Booking cancelled — seats released back to the aircraft map', 'info');
+        }
+        window.addEventListener('load', renderTrips);
+    </script>
+</body>
+</html>

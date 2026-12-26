@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics &amp; Revenue Intelligence - SkyBook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">
+                <span class="logo-icon">✈</span>
+                <span class="logo-text">SkyBook</span>
+                <span class="logo-tag">Insights</span>
+            </a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="booking.html" class="nav-link">Cabin Explorer</a>
+                <a href="my_bookings.html" class="nav-link">My Trips</a>
+                <a href="analytics.html" class="nav-link active">Analytics</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+            </div>
+            <div class="nav-auth">
+                <span id="userDisplay" class="user-display"></span>
+                <button id="navLogoutBtn" class="btn-logout btn-sm" style="display:none;" onclick="handleLogout()">Logout</button>
+                <a href="login.html" id="navLoginBtn" class="btn-cream btn-sm">Sign In</a>
+            </div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <section class="analytics-hero">
+        <div>
+            <span class="pill-badge sky" id="heroRoleBadge" style="margin-bottom:0.5rem;">Traveler Insights Mode</span>
+            <h1 id="analyticsHeading">Flight &amp; Fare Analytics</h1>
+            <p id="analyticsSub">Smart fare timing forecasts, route network mapping, and CO₂ insights. Sign in as administrator to unlock Revenue &amp; Profit Intelligence, Funnel Telemetry, and Dataset Exports.</p>
+        </div>
+        <div class="admin-only-el" style="display:none;gap:0.6rem;flex-wrap:wrap;">
+            <button class="btn-glass btn-sm" onclick="exportFlightsCSV()">↓ Flights CSV</button>
+            <button class="btn-cream btn-sm" onclick="exportRevenueCSV()">↓ Revenue Report CSV</button>
+        </div>
+    </section>
+
+    <!-- Role Notice Banner for Non-Admins -->
+    <div style="max-width:1420px;margin:0 auto;padding:0 28px;" id="lockBannerWrap">
+        <div class="admin-lock-banner">
+            <div>
+                <strong style="color:var(--gold);">🔒 Sensitive Revenue &amp; Admin Analytics Protected</strong>
+                <div style="font-size:0.83rem;color:var(--text-muted);">Revenue trends, profit margins, break-even simulator, A/B funnel telemetry, and raw dataset exports are restricted to authorized administrators only.</div>
+            </div>
+            <a href="login.html" class="btn-cream btn-sm">Admin Sign In →</a>
+        </div>
+    </div>
+
+    <!-- KPI Strip (Admin sees Revenue/Profit; Travelers see public fare/CO2 stats!) -->
+    <section class="stats-strip" id="kpiStrip"></section>
+
+    <!-- Tabs (Admin-only tabs hidden completely for non-admins!) -->
+    <div class="lab-tabs">
+        <button class="lab-tab-btn active" data-tab="pricing">Fare Forecast &amp; Buy Signal</button>
+        <button class="lab-tab-btn" data-tab="eda">Route Network &amp; EDA</button>
+        <button class="lab-tab-btn" data-tab="sustainability">Travel Timing &amp; CO₂</button>
+        <button class="lab-tab-btn admin-only-tab admin-only-el" style="display:none;" data-tab="revenue">★ Revenue &amp; Profit</button>
+        <button class="lab-tab-btn admin-only-tab admin-only-el" style="display:none;" data-tab="abtest">★ Funnel &amp; A/B Test</button>
+        <button class="lab-tab-btn admin-only-tab admin-only-el" style="display:none;" data-tab="dataset">★ Dataset &amp; Python</button>
+    </div>
+
+    <div class="lab-container">
+        <!-- TAB 1: PUBLIC FARE FORECAST -->
+        <div class="lab-panel active" id="tab-pricing">
+            <div class="analytics-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-head">
+                        <div>
+                            <h3>30-Day Fare Forecast &amp; 95% CI Band</h3>
+                            <div class="cc-sub" id="forecastSubtitle">Select a route to see optimal booking timing</div>
+                        </div>
+                        <span class="pill-badge emerald" id="forecastBadge">BUY NOW</span>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="forecastChart" height="270"></canvas></div>
+                    <div class="metric-chip-row" id="mlMetricsRow"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Interactive What-If Controls</h3>
+                    <div class="form-row">
+                        <div class="form-group" style="margin:0;"><label for="mlRouteSelect">Flight / Route</label><select id="mlRouteSelect"></select></div>
+                        <div class="form-group" style="margin:0;"><label for="mlCabinSelect">Cabin Class</label>
+                            <select id="mlCabinSelect">
+                                <option value="economy">Economy</option>
+                                <option value="business">Business</option>
+                                <option value="suite">Royal Suite</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="slider-group"><div class="slider-head"><span>Estimated Load Factor</span><strong id="valOcc">68%</strong></div><input type="range" id="slOcc" min="20" max="96" value="68"></div>
+                    <div class="slider-group"><div class="slider-head"><span>Seasonality Index</span><strong id="valSeason">1.00×</strong></div><input type="range" id="slSeason" min="75" max="145" value="100"></div>
+                    <div class="slider-group"><div class="slider-head"><span>Fuel Price Index</span><strong id="valFuel">1.00×</strong></div><input type="range" id="slFuel" min="80" max="140" value="100"></div>
+                    <div class="metric-mini" style="background:rgba(38,119,108,0.16);border-color:rgba(84,196,178,0.34);">
+                        <div class="m-lbl">Traveler Insight</div>
+                        <div id="mlInsightText" style="font-size:0.86rem;color:#fff;margin-top:4px;line-height:1.45;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: ROUTE NETWORK & EDA -->
+        <div class="lab-panel" id="tab-eda">
+            <div class="analytics-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-head">
+                        <div><h3>India Route Network Map</h3><div class="cc-sub">Hover any hub to inspect connectivity</div></div>
+                        <span class="pill-badge sky" id="networkHoverPill">Hover a hub</span>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="networkCanvas" height="340"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Pearson Correlation Matrix (r)</h3>
+                    <div class="cc-sub">Linear relationships across distance, duration, fare &amp; CO₂</div>
+                    <div class="chart-canvas-wrap"><canvas id="corrCanvas" height="310"></canvas></div>
+                </div>
+            </div>
+            <div class="analytics-grid-equal">
+                <div class="chart-card">
+                    <h3>Price Distribution Histogram</h3>
+                    <div class="chart-canvas-wrap"><canvas id="histCanvas" height="220"></canvas></div>
+                    <div class="metric-chip-row" id="edaSummaryRow"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-head"><h3>Distance vs Fare (OLS Trend)</h3><span class="pill-badge gold" id="olsR2Pill">R² = —</span></div>
+                    <div class="chart-canvas-wrap"><canvas id="scatterCanvas" height="240"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: DEMAND TIMING & CO2 -->
+        <div class="lab-panel" id="tab-sustainability">
+            <div class="analytics-grid-2">
+                <div class="chart-card">
+                    <h3>Day-of-Week × Hour Demand Heatmap</h3>
+                    <div class="cc-sub">Tip: Mid-week afternoon flights are typically least crowded</div>
+                    <div class="chart-canvas-wrap"><canvas id="demandHeatmapCanvas" height="290"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>CO₂ Footprint by Cabin Class (kg)</h3>
+                    <div class="cc-sub">Economy 1.0× · Business 1.9× · Royal Suite 3.2× floor-space factor</div>
+                    <div class="chart-canvas-wrap"><canvas id="co2Canvas" height="290"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==============================================================
+             ADMIN-ONLY TAB 4: REVENUE & PROFIT INTELLIGENCE SUITE ★
+             ============================================================== -->
+        <div class="lab-panel" id="tab-revenue">
+            <div class="analytics-grid-2">
+                <div class="chart-card">
+                    <div class="chart-card-head">
+                        <div><h3>12-Month Revenue Trend vs Target</h3><div class="cc-sub">Projected fleet earnings + live session bookings blended in INR</div></div>
+                        <span class="pill-badge gold" id="revMarginBadge">Margin —%</span>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="monthlyRevChart" height="270"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Revenue Share by Cabin Class</h3>
+                    <div class="cc-sub">High-yield Royal Suites &amp; Business drive outsized profit</div>
+                    <div style="display:grid;grid-template-columns:180px 1fr;gap:1rem;align-items:center;">
+                        <canvas id="cabinDonutCanvas" width="180" height="180"></canvas>
+                        <div id="cabinMixLegend" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-grid-equal">
+                <div class="chart-card">
+                    <h3>Top 8 Revenue-Generating Routes</h3>
+                    <div class="chart-canvas-wrap"><canvas id="topRoutesChart" height="270"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Route Yield vs Load Factor Quadrant</h3>
+                    <div class="cc-sub">Top-right = Star performers · Bottom-left = Optimize pricing</div>
+                    <div class="chart-canvas-wrap"><canvas id="quadrantChart" height="270"></canvas></div>
+                </div>
+            </div>
+
+            <div class="analytics-grid-equal">
+                <div class="chart-card">
+                    <h3>Interactive Break-Even &amp; Profit Simulator</h3>
+                    <div class="cc-sub">Test fuel cost, avg fare &amp; seat capacity to find break-even occupancy</div>
+                    <div class="slider-group"><div class="slider-head"><span>Average Ticket Fare</span><strong id="beFareVal">₹6,200</strong></div><input type="range" id="beFare" min="3000" max="20000" step="200" value="6200"></div>
+                    <div class="slider-group"><div class="slider-head"><span>Operating Cost / Flight</span><strong id="beCostVal">₹6,40,000</strong></div><input type="range" id="beCost" min="250000" max="1500000" step="20000" value="640000"></div>
+                    <div class="slider-group"><div class="slider-head"><span>Aircraft Capacity (Seats)</span><strong id="beCapVal">180</strong></div><input type="range" id="beCap" min="100" max="320" step="10" value="180"></div>
+                    <div class="slider-group"><div class="slider-head"><span>Expected Load Factor</span><strong id="beLoadVal">74%</strong></div><input type="range" id="beLoad" min="25" max="100" value="74"></div>
+                    <div class="metric-chip-row" id="beMetricsRow"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Airline Market Share &amp; Revenue</h3>
+                    <div id="airlineShareList" style="display:flex;flex-direction:column;gap:0.7rem;margin-top:0.4rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN-ONLY TAB 5: FUNNEL & A/B Z-TEST -->
+        <div class="lab-panel" id="tab-abtest">
+            <div class="analytics-grid-equal">
+                <div class="chart-card">
+                    <div class="chart-card-head"><h3>Live Conversion Funnel</h3><span class="pill-badge emerald" id="liveEventsPill">0 live events</span></div>
+                    <div id="funnelContainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-head"><h3>Two-Proportion Z-Test A/B Calculator</h3><span class="pill-badge gold" id="abSigBadge">Calc…</span></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Variant A (nₐ)</label><input type="number" id="abNA" value="1200"></div>
+                        <div class="form-group"><label>Conv. A (xₐ)</label><input type="number" id="abXA" value="148"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Variant B (nᵦ)</label><input type="number" id="abNB" value="1200"></div>
+                        <div class="form-group"><label>Conv. B (xᵦ)</label><input type="number" id="abXB" value="196"></div>
+                    </div>
+                    <div class="metric-chip-row" id="abMetricsRow"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN-ONLY TAB 6: DATASET & PYTHON EXPORT -->
+        <div class="lab-panel" id="tab-dataset">
+            <div class="chart-card" style="margin-bottom:1.2rem;">
+                <div class="chart-card-head">
+                    <h3>Full Fleet &amp; Aircraft Dataset</h3>
+                    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                        <input type="text" id="dsFilter" placeholder="Filter…" style="width:180px;padding:0.42rem 0.8rem;">
+                        <button class="btn-cream btn-sm" onclick="exportFlightsCSV()">Download CSV</button>
+                    </div>
+                </div>
+                <div class="table-wrapper" style="max-height:340px;overflow-y:auto;">
+                    <table class="admin-table">
+                        <thead><tr><th>Flight</th><th>Aircraft</th><th>Airline</th><th>Route</th><th>Dist</th><th>Price</th><th>₹/km</th><th>Load %</th><th>CO₂</th></tr></thead>
+                        <tbody id="datasetTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-head"><h3>Python Revenue &amp; ML Starter Script</h3><button class="btn-glass btn-sm" onclick="copyPythonSnippet()">Copy Code</button></div>
+                <pre class="code-block" id="pythonSnippet">import pandas as pd
+from sklearn.ensemble import RandomForestRegressor
+
+df = pd.read_csv("skybook_flights.csv")
+df["est_revenue"] = (df["total_seats"] - df["available_seats"]) * df["price"]
+print(df.groupby("aircraftName")["est_revenue"].sum().sort_values(ascending=False))</pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="data-engine.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const ALL_FLIGHTS = SkyData.getAllFlights();
+        const ADMIN_MODE = () => isAdmin();
+
+        function prepCanvas(id, logicalH) {
+            const c = document.getElementById(id);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = c.parentElement.clientWidth || 560;
+            const h = logicalH || 260;
+            c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+            c.style.height = h + 'px';
+            const ctx = c.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            return { ctx, w, h };
+        }
+
+        function renderRoleHeaderAndKPIs() {
+            const admin = ADMIN_MODE();
+            document.getElementById('lockBannerWrap').style.display = admin ? 'none' : 'block';
+            document.getElementById('heroRoleBadge').textContent = admin ? '★ Admin Revenue Intelligence Unlocked' : 'Traveler Insights Mode';
+            document.getElementById('heroRoleBadge').className = `pill-badge ${admin ? 'gold' : 'sky'}`;
+            document.getElementById('analyticsHeading').textContent = admin ? 'Revenue & Aviation Data Science Hub' : 'Flight & Fare Insights';
+            document.getElementById('analyticsSub').textContent = admin
+                ? 'Full revenue, profit margin, break-even simulator, conversion funnel, and fleet dataset intelligence unlocked.'
+                : 'Smart fare timing forecasts, route network mapping, and CO₂ insights. Sign in as administrator to unlock Revenue & Profit Intelligence, Funnel Telemetry, and Dataset Exports.';
+
+            if (admin) {
+                const rev = SkyData.computeRevenueAnalytics(ALL_FLIGHTS);
+                document.getElementById('kpiStrip').innerHTML = [
+                    { lbl: 'Projected Revenue', val: SkyData.formatINR(rev.totalRev), delta: `+${SkyData.formatINR(rev.liveRev)} live bookings` },
+                    { lbl: 'Net Operating Profit', val: SkyData.formatINR(rev.netProfit), delta: `${rev.marginPct}% profit margin` },
+                    { lbl: 'Unit RASK', val: `₹${rev.rask}/ASK`, delta: 'Rev per avail seat-km' },
+                    { lbl: 'Avg Ticket Value', val: SkyData.formatINR(rev.avgOrderValue), delta: `${rev.localBookingCount} confirmed trips` },
+                    { lbl: 'Cancel Leakage', val: SkyData.formatINR(rev.cancellationLeakage), delta: '~4.2% baseline rate' },
+                    { lbl: 'Fleet Size', val: ALL_FLIGHTS.length, delta: '4 aircraft families' }
+                ].map(k => `<div class="stat-tile"><span class="stat-label">${k.lbl}</span><div class="stat-val">${k.val}</div><span class="stat-delta">${k.delta}</span></div>`).join('');
+            } else {
+                const avgLoad = SkyData.mean(ALL_FLIGHTS.map(f => f.loadFactor));
+                const avgCo2 = SkyData.mean(ALL_FLIGHTS.map(f => f.co2Kg));
+                const minPrice = Math.min(...ALL_FLIGHTS.map(f => f.price));
+                const priceSD = SkyData.stdDev(ALL_FLIGHTS.map(f => f.price));
+                document.getElementById('kpiStrip').innerHTML = [
+                    { lbl: 'Active Flights', val: ALL_FLIGHTS.length, delta: 'India & Global' },
+                    { lbl: 'Aircraft Models', val: 4, delta: 'A320 · 737 · 787 · A380' },
+                    { lbl: 'Lowest Base Fare', val: SkyData.formatINR(minPrice), delta: 'Economy starting' },
+                    { lbl: 'Avg Occupancy', val: `${avgLoad.toFixed(1)}%`, delta: 'Fleet demand indicator' },
+                    { lbl: 'Price Spread <span style="text-transform:none;">(σ)</span>', val: SkyData.formatINR(priceSD), delta: 'Domestic & intl.' },
+                    { lbl: 'Avg CO₂ / Pax', val: `${Math.round(avgCo2)} kg`, delta: 'Economy baseline' }
+                ].map(k => `<div class="stat-tile"><span class="stat-label">${k.lbl}</span><div class="stat-val">${k.val}</div><span class="stat-delta">${k.delta}</span></div>`).join('');
+            }
+        }
+
+        function initPricing() {
+            const sel = document.getElementById('mlRouteSelect');
+            sel.innerHTML = ALL_FLIGHTS.slice(0, 24).map((f, i) => `<option value="${i}">${f.flight_name}: ${f.sourceCode}→${f.destCode} (${f.aircraftShort})</option>`).join('');
+            ['mlRouteSelect','mlCabinSelect','slOcc','slSeason','slFuel'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updatePricing);
+                document.getElementById(id).addEventListener('change', updatePricing);
+            });
+            updatePricing();
+        }
+        function updatePricing() {
+            const flight = ALL_FLIGHTS[+document.getElementById('mlRouteSelect').value || 0];
+            const cabin = document.getElementById('mlCabinSelect').value;
+            const occ = +document.getElementById('slOcc').value;
+            const season = +document.getElementById('slSeason').value / 100;
+            const fuel = +document.getElementById('slFuel').value / 100;
+            document.getElementById('valOcc').textContent = occ + '%';
+            document.getElementById('valSeason').textContent = season.toFixed(2) + '×';
+            document.getElementById('valFuel').textContent = fuel.toFixed(2) + '×';
+            const fc = SkyData.forecastPriceSeries(flight, { occupancyPct: occ, seasonality: season, fuelIndex: fuel, cabin });
+            document.getElementById('forecastSubtitle').textContent = `${flight.source} → ${flight.destination} · ${flight.aircraftName}`;
+            const b = document.getElementById('forecastBadge');
+            b.textContent = `${fc.signal} · ${fc.confidence}%`; b.className = `pill-badge ${fc.signal === 'BUY NOW' ? 'emerald' : fc.signal === 'WAIT' ? 'danger' : 'gold'}`;
+            document.getElementById('mlMetricsRow').innerHTML = `
+                <div class="metric-mini"><div class="m-lbl">Today</div><div class="m-val">${SkyData.formatINR(fc.current)}</div></div>
+                <div class="metric-mini"><div class="m-lbl">30d Avg</div><div class="m-val">${SkyData.formatINR(fc.avgFuture)}</div></div>
+                <div class="metric-mini"><div class="m-lbl">Lowest Window</div><div class="m-val">${fc.minPt.label}</div></div>
+                <div class="metric-mini"><div class="m-lbl">Model R²</div><div class="m-val">${fc.metrics.r2}</div></div>
+            `;
+            document.getElementById('mlInsightText').innerHTML = `Forecast suggests fares move <strong>${fc.deltaPct >= 0 ? '+' : ''}${fc.deltaPct.toFixed(1)}%</strong> over 30 days. Best predicted fare is around <strong>${fc.minPt.label} (${SkyData.formatINR(fc.minPt.predicted)})</strong>.`;
+
+            const { ctx, w, h } = prepCanvas('forecastChart', 270);
+            const pad = { l: 58, r: 18, t: 18, b: 30 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+            const minV = Math.min(...fc.series.map(p => p.low)) * 0.94, maxV = Math.max(...fc.series.map(p => p.high)) * 1.04;
+            const xOf = i => pad.l + (i / 30) * cw, yOf = v => pad.t + ch - ((v - minV) / Math.max(1, maxV - minV)) * ch;
+            ctx.strokeStyle = 'rgba(185,214,242,0.09)'; ctx.fillStyle = '#7f96b3'; ctx.font = '10px "JetBrains Mono", monospace';
+            for (let g = 0; g <= 4; g++) { const gy = pad.t + (ch * g) / 4; ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke(); ctx.fillText('₹' + Math.round(maxV - ((maxV - minV) * g) / 4).toLocaleString('en-IN'), 4, gy + 3); }
+            ctx.fillStyle = 'rgba(107,182,245,0.18)'; ctx.beginPath();
+            fc.series.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(p.high)) : ctx.lineTo(xOf(i), yOf(p.high)));
+            for (let i = 30; i >= 0; i--) ctx.lineTo(xOf(i), yOf(fc.series[i].low));
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#e6c27a'; ctx.lineWidth = 2.6; ctx.beginPath();
+            fc.series.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(p.predicted)) : ctx.lineTo(xOf(i), yOf(p.predicted))); ctx.stroke();
+            [0, 7, 14, 21, 30].forEach(d => ctx.fillText(d === 0 ? 'Today' : `+${d}d`, xOf(d) - 10, h - 10));
+        }
+
+        function renderRevenueTab() {
+            if (!ADMIN_MODE()) return;
+            const rev = SkyData.computeRevenueAnalytics(ALL_FLIGHTS);
+            document.getElementById('revMarginBadge').textContent = `Margin ${rev.marginPct}%`;
+
+            // 1. Monthly Trend vs Target
+            const mc = prepCanvas('monthlyRevChart', 270);
+            const pad = { l: 62, r: 16, t: 20, b: 30 }, cw = mc.w - pad.l - pad.r, ch = mc.h - pad.t - pad.b;
+            const maxR = Math.max(...rev.monthlyTrend.map(m => Math.max(m.revenue, m.target))) * 1.12;
+            const bw = cw / 12;
+            rev.monthlyTrend.forEach((m, i) => {
+                const bh = (m.revenue / maxR) * ch, x = pad.l + i * bw;
+                mc.ctx.fillStyle = '#3c92df';
+                mc.ctx.beginPath(); mc.ctx.roundRect(x + 4, pad.t + ch - bh, bw - 8, bh, [5, 5, 0, 0]); mc.ctx.fill();
+                mc.ctx.fillStyle = '#7f96b3'; mc.ctx.font = '10px "JetBrains Mono", monospace'; mc.ctx.textAlign = 'center';
+                mc.ctx.fillText(m.month, x + bw / 2, mc.h - 10);
+            });
+            mc.ctx.strokeStyle = '#e6c27a'; mc.ctx.lineWidth = 2.2; mc.ctx.beginPath();
+            rev.monthlyTrend.forEach((m, i) => {
+                const tx = pad.l + i * bw + bw / 2, ty = pad.t + ch - (m.target / maxR) * ch;
+                i === 0 ? mc.ctx.moveTo(tx, ty) : mc.ctx.lineTo(tx, ty);
+            });
+            mc.ctx.stroke();
+
+            // 2. Cabin Mix Donut
+            const dc = document.getElementById('cabinDonutCanvas'), dctx = dc.getContext('2d');
+            dctx.clearRect(0, 0, 180, 180);
+            const sum = rev.cabinMix.reduce((s, x) => s + x.revenue, 0) || 1;
+            let ang = -Math.PI / 2;
+            rev.cabinMix.forEach(c => {
+                const slice = (c.revenue / sum) * Math.PI * 2;
+                dctx.beginPath(); dctx.moveTo(90, 90); dctx.arc(90, 90, 78, ang, ang + slice); dctx.closePath();
+                dctx.fillStyle = c.color; dctx.fill(); ang += slice;
+            });
+            dctx.fillStyle = '#0b1a30'; dctx.beginPath(); dctx.arc(90, 90, 48, 0, Math.PI * 2); dctx.fill();
+            dctx.fillStyle = '#fff'; dctx.font = '700 11px "JetBrains Mono", monospace'; dctx.textAlign = 'center';
+            dctx.fillText('CABIN', 90, 86); dctx.fillText('MIX', 90, 102);
+            document.getElementById('cabinMixLegend').innerHTML = rev.cabinMix.map(c => `
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="display:flex;align-items:center;gap:8px;font-size:0.88rem;"><span style="width:11px;height:11px;border-radius:3px;background:${c.color};"></span>${c.cabin}</span>
+                    <strong class="mono" style="color:#fff;font-size:0.84rem;">${((c.revenue / sum) * 100).toFixed(1)}% · ${SkyData.formatINR(c.revenue)}</strong>
+                </div>
+            `).join('');
+
+            // 3. Top Routes
+            const tr = prepCanvas('topRoutesChart', 270);
+            const maxTR = rev.topRoutes[0]?.revenue || 1;
+            rev.topRoutes.forEach((r, i) => {
+                const y = 14 + i * 31;
+                tr.ctx.fillStyle = '#b6c7dc'; tr.ctx.font = '600 10px "JetBrains Mono", monospace'; tr.ctx.textAlign = 'left';
+                tr.ctx.fillText(r.route, 6, y + 13);
+                const wBar = (r.revenue / maxTR) * (tr.w - 175);
+                tr.ctx.fillStyle = 'rgba(107,182,245,0.2)'; tr.ctx.fillRect(76, y + 2, tr.w - 175, 18);
+                tr.ctx.fillStyle = i < 2 ? '#e6c27a' : '#3c92df'; tr.ctx.fillRect(76, y + 2, wBar, 18);
+                tr.ctx.fillStyle = '#fff'; tr.ctx.textAlign = 'right';
+                tr.ctx.fillText('₹' + (r.revenue / 1e5).toFixed(1) + 'L', tr.w - 6, y + 14);
+            });
+
+            // 4. Quadrant Scatter (Load vs Yield)
+            const q = prepCanvas('quadrantChart', 270);
+            const qp = { l: 46, r: 16, t: 16, b: 28 }, qw = q.w - qp.l - qp.r, qh = q.h - qp.t - qp.b;
+            const maxY = Math.max(...rev.quadrantPoints.map(p => p.yieldPerKm), 10);
+            q.ctx.strokeStyle = 'rgba(230,194,122,0.35)'; q.ctx.setLineDash([4, 4]);
+            q.ctx.beginPath(); q.ctx.moveTo(qp.l + qw * 0.55, qp.t); q.ctx.lineTo(qp.l + qw * 0.55, qp.t + qh); q.ctx.stroke();
+            q.ctx.beginPath(); q.ctx.moveTo(qp.l, qp.t + qh * 0.5); q.ctx.lineTo(qp.l + qw, qp.t + qh * 0.5); q.ctx.stroke();
+            q.ctx.setLineDash([]);
+            rev.quadrantPoints.forEach(p => {
+                const px = qp.l + (p.loadFactor / 100) * qw, py = qp.t + qh - (p.yieldPerKm / maxY) * qh;
+                q.ctx.fillStyle = p.loadFactor > 55 && p.yieldPerKm > maxY * 0.5 ? '#e6c27a' : '#6bb6f5';
+                q.ctx.beginPath(); q.ctx.arc(px, py, 4.5, 0, Math.PI * 2); q.ctx.fill();
+            });
+            q.ctx.fillStyle = '#7f96b3'; q.ctx.font = '10px "JetBrains Mono", monospace';
+            q.ctx.fillText('Load Factor % →', qp.l + qw - 95, q.h - 8);
+            q.ctx.fillText('★ Star Routes', qp.l + qw - 90, qp.t + 14);
+
+            // 5. Airline Market Share
+            document.getElementById('airlineShareList').innerHTML = rev.airlineShare.slice(0, 6).map(a => `
+                <div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px;">
+                        <span>${a.airline}</span><strong class="mono" style="color:var(--gold);">${a.sharePct}% · ₹${(a.revenue / 1e5).toFixed(1)}L</strong>
+                    </div>
+                    <div style="height:9px;border-radius:999px;background:rgba(255,255,255,0.06);overflow:hidden;">
+                        <div style="height:100%;width:${Math.min(100, a.sharePct * 2.2)}%;border-radius:999px;background:linear-gradient(90deg,#3c92df,#e6c27a);"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            updateBreakEven();
+        }
+
+        function updateBreakEven() {
+            const fare = +document.getElementById('beFare').value;
+            const cost = +document.getElementById('beCost').value;
+            const cap = +document.getElementById('beCap').value;
+            const load = +document.getElementById('beLoad').value;
+            document.getElementById('beFareVal').textContent = SkyData.formatINR(fare);
+            document.getElementById('beCostVal').textContent = SkyData.formatINR(cost);
+            document.getElementById('beCapVal').textContent = cap;
+            document.getElementById('beLoadVal').textContent = load + '%';
+
+            const beSeats = Math.ceil(cost / Math.max(1, fare));
+            const beLoad = ((beSeats / cap) * 100).toFixed(1);
+            const rev = Math.round(cap * (load / 100)) * fare;
+            const profit = rev - cost;
+            document.getElementById('beMetricsRow').innerHTML = `
+                <div class="metric-mini"><div class="m-lbl">Break-Even Seats</div><div class="m-val">${beSeats} / ${cap}</div></div>
+                <div class="metric-mini"><div class="m-lbl">Break-Even Load</div><div class="m-val" style="color:${+beLoad > 85 ? '#eb7167' : '#83e2d2'}">${beLoad}%</div></div>
+                <div class="metric-mini"><div class="m-lbl">Flight Profit</div><div class="m-val" style="color:${profit >= 0 ? '#45c498' : '#eb7167'}">${SkyData.formatINR(profit)}</div></div>
+                <div class="metric-mini"><div class="m-lbl">Margin</div><div class="m-val">${((profit / Math.max(1, rev)) * 100).toFixed(1)}%</div></div>
+            `;
+        }
+        ['beFare','beCost','beCap','beLoad'].forEach(id => document.getElementById(id).addEventListener('input', updateBreakEven));
+
+        function renderEDA() {
+            const net = prepCanvas('networkCanvas', 340);
+            const proj = (lat, lon) => ({ x: ((lon - 64) / 36) * (net.w - 70) + 35, y: net.h - ((lat - 6) / 31) * (net.h - 60) - 30 });
+            net.ctx.fillStyle = '#071426'; net.ctx.fillRect(0, 0, net.w, net.h);
+            const deg = {}, seen = new Set();
+            ALL_FLIGHTS.forEach(f => {
+                const a = SkyData.CITY_COORDS[f.source], b = SkyData.CITY_COORDS[f.destination];
+                if (!a || !b || a.lon < 60 || b.lon < 60 || a.lon > 105 || b.lon > 105) return;
+                deg[f.source] = (deg[f.source] || 0) + 1; deg[f.destination] = (deg[f.destination] || 0) + 1;
+                const k = [f.source, f.destination].sort().join('-'); if (seen.has(k)) return; seen.add(k);
+                const p1 = proj(a.lat, a.lon), p2 = proj(b.lat, b.lon);
+                net.ctx.strokeStyle = 'rgba(107,182,245,0.34)'; net.ctx.lineWidth = 1.4;
+                net.ctx.beginPath(); net.ctx.moveTo(p1.x, p1.y); net.ctx.quadraticCurveTo((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 24, p2.x, p2.y); net.ctx.stroke();
+            });
+            const nodes = Object.keys(deg).map(c => ({ city: c, code: SkyData.CITY_COORDS[c].code, deg: deg[c], ...proj(SkyData.CITY_COORDS[c].lat, SkyData.CITY_COORDS[c].lon), r: Math.min(14, 4 + deg[c] * 0.55) }));
+            nodes.forEach(n => {
+                net.ctx.fillStyle = '#e6c27a'; net.ctx.beginPath(); net.ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); net.ctx.fill();
+                net.ctx.fillStyle = '#fff'; net.ctx.font = '600 10px "JetBrains Mono", monospace'; net.ctx.fillText(n.code, n.x + n.r + 4, n.y + 3);
+            });
+            document.getElementById('networkCanvas').onmousemove = e => {
+                const r = e.target.getBoundingClientRect(), hit = nodes.find(n => Math.hypot(n.x - (e.clientX - r.left), n.y - (e.clientY - r.top)) < n.r + 10);
+                document.getElementById('networkHoverPill').textContent = hit ? `${hit.city} (${hit.code}) · ${hit.deg} routes` : 'Hover a hub';
+            };
+
+            const corr = SkyData.computeCorrelationMatrix(ALL_FLIGHTS);
+            const cm = prepCanvas('corrCanvas', 310), n = corr.labels.length, ml = 68, mt = 30, cw = (cm.w - ml - 14) / n, ch = (cm.h - mt - 16) / n;
+            cm.ctx.font = '600 10px "JetBrains Mono", monospace';
+            corr.labels.forEach((lbl, i) => {
+                cm.ctx.fillStyle = '#b6c7dc'; cm.ctx.textAlign = 'center'; cm.ctx.fillText(lbl, ml + i * cw + cw / 2, 18);
+                cm.ctx.textAlign = 'right'; cm.ctx.fillText(lbl, ml - 8, mt + i * ch + ch / 2 + 3);
+                corr.labels.forEach((_, j) => {
+                    const v = corr.matrix[i][j];
+                    cm.ctx.fillStyle = v >= 0 ? `rgba(107,182,245,${0.12 + Math.abs(v) * 0.8})` : `rgba(235,113,103,${0.12 + Math.abs(v) * 0.8})`;
+                    cm.ctx.fillRect(ml + j * cw + 2, mt + i * ch + 2, cw - 4, ch - 4);
+                    cm.ctx.fillStyle = Math.abs(v) > 0.45 ? '#071426' : '#fff'; cm.ctx.textAlign = 'center'; cm.ctx.fillText(v.toFixed(2), ml + j * cw + cw / 2, mt + i * ch + ch / 2 + 4);
+                });
+            });
+
+            const prices = ALL_FLIGHTS.map(f => f.price), st = SkyData.summaryStats(prices);
+            document.getElementById('edaSummaryRow').innerHTML = `<div class="metric-mini"><div class="m-lbl">Median</div><div class="m-val">${SkyData.formatINR(st.median)}</div></div><div class="metric-mini"><div class="m-lbl">IQR</div><div class="m-val">${SkyData.formatINR(st.iqr)}</div></div><div class="metric-mini"><div class="m-lbl">Skew</div><div class="m-val">${st.skew}</div></div>`;
+            const hs = prepCanvas('histCanvas', 220), bins = 8, dom = prices.filter(p => p <= 22000), counts = Array(bins).fill(0);
+            dom.forEach(p => counts[Math.min(bins - 1, Math.max(0, Math.floor((p - 1500) / 2600)))]++);
+            const maxC = Math.max(...counts, 1), bw = (hs.w - 44) / bins;
+            counts.forEach((c, i) => { const bh = (c / maxC) * (hs.h - 46); hs.ctx.fillStyle = '#6bb6f5'; hs.ctx.beginPath(); hs.ctx.roundRect(24 + i * bw + 4, hs.h - 26 - bh, bw - 8, bh, [5, 5, 0, 0]); hs.ctx.fill(); });
+
+            const dFlights = ALL_FLIGHTS.filter(f => f.distanceKm < 9000), xs = dFlights.map(f => f.distanceKm), ys = dFlights.map(f => f.price);
+            const ols = SkyData.olsSimple(xs, ys);
+            document.getElementById('olsR2Pill').textContent = `R² = ${ols.r2.toFixed(3)}`;
+            const sc = prepCanvas('scatterCanvas', 240), sp = { l: 44, r: 14, t: 16, b: 26 };
+            const sx = v => sp.l + (v / Math.max(...xs)) * (sc.w - sp.l - sp.r), sy = v => sp.t + (sc.h - sp.t - sp.b) - (v / Math.max(...ys)) * (sc.h - sp.t - sp.b);
+            dFlights.forEach(f => { sc.ctx.fillStyle = 'rgba(107,182,245,0.85)'; sc.ctx.beginPath(); sc.ctx.arc(sx(f.distanceKm), sy(f.price), 4, 0, Math.PI * 2); sc.ctx.fill(); });
+            sc.ctx.strokeStyle = '#e6c27a'; sc.ctx.lineWidth = 2.2; sc.ctx.beginPath(); sc.ctx.moveTo(sx(0), sy(Math.max(0, ols.intercept))); sc.ctx.lineTo(sx(Math.max(...xs)), sy(ols.intercept + ols.slope * Math.max(...xs))); sc.ctx.stroke();
+        }
+
+        function renderSustainability() {
+            const hm = prepCanvas('demandHeatmapCanvas', 290), days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], hrs = [6,8,10,12,14,16,18,20,22], ml = 46, mt = 28, cw = (hm.w - ml - 14) / hrs.length, ch = (hm.h - mt - 18) / days.length, rng = SkyData.mulberry32(777);
+            hm.ctx.font = '10px "JetBrains Mono", monospace';
+            hrs.forEach((hr, j) => { hm.ctx.fillStyle = '#7f96b3'; hm.ctx.textAlign = 'center'; hm.ctx.fillText(`${hr}:00`, ml + j * cw + cw / 2, 16); });
+            days.forEach((d, i) => {
+                hm.ctx.fillStyle = '#b6c7dc'; hm.ctx.textAlign = 'right'; hm.ctx.fillText(d, ml - 8, mt + i * ch + ch / 2 + 3);
+                hrs.forEach((hr, j) => {
+                    const v = Math.min(1, ((i === 0 || i === 4) ? 0.25 : 0) + ((hr <= 10 || hr >= 18) ? 0.35 : 0.05) + rng() * 0.32);
+                    hm.ctx.fillStyle = `rgba(107,182,245,${0.12 + v * 0.8})`; hm.ctx.fillRect(ml + j * cw + 2, mt + i * ch + 2, cw - 4, ch - 4);
+                    hm.ctx.fillStyle = v > 0.56 ? '#071426' : '#fff'; hm.ctx.textAlign = 'center'; hm.ctx.fillText(Math.round(v * 100), ml + j * cw + cw / 2, mt + i * ch + ch / 2 + 3);
+                });
+            });
+            const c2 = prepCanvas('co2Canvas', 290), routes = [{lbl:'BOM→DEL',km:1148},{lbl:'DEL→BLR',km:1740},{lbl:'BOM→DXB',km:1925},{lbl:'DEL→LHR',km:6710}];
+            const maxKg = SkyData.calcCO2Kg(6710, 'suite'), gw = (c2.w - 60) / routes.length;
+            const classes = [{id:'economy',color:'#6bb6f5'},{id:'business',color:'#38a898'},{id:'suite',color:'#e6c27a'}];
+            routes.forEach((r, gi) => {
+                classes.forEach((cl, ci) => {
+                    const kg = SkyData.calcCO2Kg(r.km, cl.id), bh = (kg / maxKg) * (c2.h - 68), bw = gw * 0.24;
+                    c2.ctx.fillStyle = cl.color; c2.ctx.beginPath(); c2.ctx.roundRect(36 + gi * gw + ci * (bw + 4), c2.h - 36 - bh, bw, bh, [5,5,0,0]); c2.ctx.fill();
+                });
+                c2.ctx.fillStyle = '#b6c7dc'; c2.ctx.font = '10px "JetBrains Mono", monospace'; c2.ctx.textAlign = 'center'; c2.ctx.fillText(r.lbl, 36 + gi * gw + gw * 0.4, c2.h - 16);
+            });
+        }
+
+        function renderABAndFunnel() {
+            const fn = SkyData.getFunnelMetrics();
+            document.getElementById('liveEventsPill').textContent = `${fn.liveEventCount} live events`;
+            const top = fn.stages[0].count || 1;
+            document.getElementById('funnelContainer').innerHTML = fn.stages.map(s => `<div class="funnel-row"><span style="font-size:0.84rem;color:#fff;">${s.label}</span><div class="funnel-track"><div class="funnel-fill" style="width:${Math.max(10, Math.round(s.count / top * 100))}%;">${s.count}</div></div><span class="mono" style="font-size:0.74rem;color:var(--text-muted);text-align:right;">${Math.round(s.count / top * 100)}%</span></div>`).join('');
+            const updateAB = () => {
+                const r = SkyData.abTestTwoProportion(+abNA.value||100, +abXA.value||0, +abNB.value||100, +abXB.value||0);
+                abSigBadge.textContent = r.significant ? `Significant (p=${r.pValue.toFixed(4)})` : `p=${r.pValue.toFixed(4)}`;
+                abSigBadge.className = `pill-badge ${r.significant ? 'emerald' : 'danger'}`;
+                abMetricsRow.innerHTML = `<div class="metric-mini"><div class="m-lbl">A / B</div><div class="m-val">${(r.pA*100).toFixed(1)}% / ${(r.pB*100).toFixed(1)}%</div></div><div class="metric-mini"><div class="m-lbl">Lift</div><div class="m-val">${r.liftPct >= 0 ? '+' : ''}${r.liftPct.toFixed(1)}%</div></div><div class="metric-mini"><div class="m-lbl">Z</div><div class="m-val">${r.z.toFixed(2)}</div></div>`;
+            };
+            ['abNA','abXA','abNB','abXB'].forEach(id => document.getElementById(id).oninput = updateAB);
+            updateAB();
+        }
+
+        function renderDataset(q) {
+            const f = (q || '').toLowerCase();
+            document.getElementById('datasetTbody').innerHTML = ALL_FLIGHTS.filter(x => !f || `${x.flight_name} ${x.aircraftName} ${x.airline} ${x.source} ${x.destination}`.toLowerCase().includes(f)).map(x => `
+                <tr><td><strong>${x.flight_name}</strong></td><td>${x.aircraftShort}</td><td>${x.airline}</td><td>${x.sourceCode}→${x.destCode}</td><td class="mono">${x.distanceKm}</td><td class="mono">${SkyData.formatINR(x.price)}</td><td class="mono">₹${x.pricePerKm.toFixed(2)}</td><td class="mono">${x.loadFactor}%</td><td class="mono">${x.co2Kg}</td></tr>
+            `).join('');
+        }
+        document.getElementById('dsFilter').addEventListener('input', e => renderDataset(e.target.value));
+
+        function exportFlightsCSV() { if (!ADMIN_MODE()) return; SkyData.exportToCSV(ALL_FLIGHTS, 'skybook_flights.csv'); showMessage('Exported skybook_flights.csv', 'success'); }
+        function exportRevenueCSV() {
+            if (!ADMIN_MODE()) return;
+            const rev = SkyData.computeRevenueAnalytics(ALL_FLIGHTS);
+            SkyData.exportToCSV(rev.monthlyTrend, 'skybook_revenue_report.csv');
+            showMessage('Exported skybook_revenue_report.csv', 'success');
+        }
+        function copyPythonSnippet() { navigator.clipboard?.writeText(document.getElementById('pythonSnippet').textContent); showMessage('Python snippet copied!', 'success'); }
+
+        document.querySelectorAll('.lab-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab;
+            if ((tab === 'revenue' || tab === 'abtest' || tab === 'dataset') && !ADMIN_MODE()) {
+                showMessage('Restricted to authorized administrators.', 'error');
+                return;
+            }
+            document.querySelectorAll('.lab-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.lab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (tab === 'pricing') updatePricing();
+            if (tab === 'eda') renderEDA();
+            if (tab === 'sustainability') renderSustainability();
+            if (tab === 'revenue') renderRevenueTab();
+            if (tab === 'abtest') renderABAndFunnel();
+            if (tab === 'dataset') renderDataset(document.getElementById('dsFilter').value);
+        }));
+
+        window.addEventListener('load', () => {
+            renderRoleHeaderAndKPIs();
+            initPricing();
+            if (ADMIN_MODE()) renderDataset('');
+        });
+    </script>
+</body>
+</html>

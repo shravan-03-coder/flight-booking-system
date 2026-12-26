@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boarding Pass Confirmed - SkyBook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo"><span class="logo-icon">✈</span><span class="logo-text">SkyBook</span><span class="logo-tag">Pass</span></a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="booking.html" class="nav-link">Cabin Explorer</a>
+                <a href="my_bookings.html" class="nav-link">My Trips</a>
+                <a href="analytics.html" class="nav-link">Analytics</a>
+            </div>
+            <div class="nav-auth"><span id="userDisplay" class="user-display"></span><a href="login.html" id="navLoginBtn" class="btn-cream btn-sm">Sign In</a></div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <section class="confirmation-section">
+        <div class="confirmation-banner">
+            <div class="success-icon">✓</div>
+            <h1>Your Boarding Pass Is Confirmed</h1>
+            <p>Your seat is now locked across the aircraft map and saved to <strong>My Trips</strong>.</p>
+        </div>
+
+        <div class="boarding-pass-wrap">
+            <div class="boarding-pass">
+                <div class="bp-top-strip"></div>
+                <div class="bp-body">
+                    <div class="bp-thumb"><canvas id="bpDestCanvas"></canvas></div>
+                    <div class="bp-main">
+                        <div class="bp-brand-line"><span>✈ SKYBOOK AIRWAYS</span><span>·</span><span id="bpRouteCode">BOM → DEL</span><span>·</span><span id="bpAircraft">A320neo</span></div>
+                        <div class="bp-title" id="bpCabinTitle">Business Class</div>
+                        <div class="bp-grid">
+                            <div class="bp-field"><span class="lbl">Flight</span><span class="val mono" id="bpFlight">AI101</span></div>
+                            <div class="bp-field"><span class="lbl">Date</span><span class="val" id="bpDate">—</span></div>
+                            <div class="bp-field"><span class="lbl">Departure</span><span class="val mono" id="bpDep">—</span></div>
+                            <div class="bp-field"><span class="lbl">Seat(s)</span><span class="val mono" id="bpSeats">—</span></div>
+                            <div class="bp-field"><span class="lbl">Passenger</span><span class="val" id="bpPax">—</span></div>
+                            <div class="bp-field"><span class="lbl">Booking Ref</span><span class="val mono" id="bpRef">—</span></div>
+                        </div>
+                        <div id="bpBarcodeHost"></div>
+                    </div>
+                    <div class="bp-barcode-area">
+                        <span style="font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.14em;color:#5f758e;">CABIN</span>
+                        <div class="bp-class-letter" id="bpClassBadge">B</div>
+                        <div><div style="font-family:var(--font-mono);font-size:0.62rem;color:#5f758e;">TOTAL FARE</div><div style="font-weight:700;font-size:0.94rem;color:#0e1e33;" id="bpTotal">₹0</div></div>
+                    </div>
+                </div>
+                <div class="bp-footer-bar">
+                    <span class="mono" style="font-size:0.74rem;color:var(--sky-bright);" id="bpCo2Note">CO₂: — kg</span>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn-glass btn-sm" onclick="downloadTicket()">↓ Download Ticket</button>
+                        <button class="btn-glass btn-sm" onclick="window.print()">Print Pass</button>
+                        <a href="my_bookings.html" class="btn-cream btn-sm">View My Trips →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="data-engine.js"></script>
+    <script src="spatial-cabin.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let activeBooking = null;
+        window.addEventListener('load', () => {
+            activeBooking = JSON.parse(sessionStorage.getItem('currentBooking') || 'null');
+            if (!activeBooking) {
+                const all = JSON.parse(localStorage.getItem('bookings') || '[]');
+                activeBooking = all[all.length - 1] || {
+                    bookingId: 'SB1048291', flightName: 'AI101', aircraftName: 'Airbus A320neo',
+                    sourceCode: 'BOM', destCode: 'DEL', departureTime: '06:00 AM',
+                    bookingDate: new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }),
+                    primaryCabin: 'Business Class', cabinBadge: 'B', seats: ['6A'],
+                    passengers: [{ name: 'Aarav Mehta', email: 'demo@skybook.com', seat: '6A' }], totalPrice: 13775, co2Kg: 251
+                };
+            }
+            document.getElementById('bpRouteCode').textContent = `${activeBooking.sourceCode || 'BOM'} → ${activeBooking.destCode || 'DEL'}`;
+            document.getElementById('bpAircraft').textContent = activeBooking.aircraftName || 'Airbus A320neo';
+            document.getElementById('bpCabinTitle').textContent = activeBooking.primaryCabin || 'Business Class';
+            document.getElementById('bpFlight').textContent = activeBooking.flightName;
+            document.getElementById('bpDate').textContent = activeBooking.bookingDate;
+            document.getElementById('bpDep').textContent = activeBooking.departureTime || '06:00 AM';
+            document.getElementById('bpSeats').textContent = (activeBooking.seats || []).join(', ');
+            document.getElementById('bpPax').textContent = activeBooking.passengers?.[0]?.name || activeBooking.userName || 'Guest';
+            document.getElementById('bpRef').textContent = activeBooking.bookingId;
+            document.getElementById('bpClassBadge').textContent = activeBooking.cabinBadge || 'B';
+            document.getElementById('bpTotal').textContent = SkyData.formatINR(activeBooking.totalPrice);
+            document.getElementById('bpCo2Note').textContent = `Estimated Carbon Footprint: ${activeBooking.co2Kg || 140} kg CO₂`;
+            SkySpatial.drawDestinationThumb(document.getElementById('bpDestCanvas'), activeBooking.destCode || activeBooking.flightName);
+            document.getElementById('bpBarcodeHost').innerHTML = SkySpatial.buildBarcodeSVG(activeBooking.bookingId + activeBooking.flightName);
+        });
+        function downloadTicket() {
+            const b = activeBooking;
+            const txt = `SKYBOOK BOARDING PASS\nBooking: ${b.bookingId}\nFlight : ${b.flightName} (${b.aircraftName || ''})\nRoute  : ${b.sourceCode} -> ${b.destCode}\nSeats  : ${(b.seats || []).join(', ')}\nTotal  : ${SkyData.formatINR(b.totalPrice)}`;
+            const el = document.createElement('a');
+            el.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(txt);
+            el.download = `SkyBook_Pass_${b.bookingId}.txt`; el.click();
+        }
+    </script>
+</body>
+</html>

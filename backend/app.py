@@ -14,8 +14,15 @@ from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
 
+import os
+try:
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    base_dir = os.getcwd()
+frontend_dir = os.path.join(os.path.dirname(base_dir), 'frontend')
+
 # Initialize Flask Application
-app = Flask(__name__, static_folder='.', static_url_path='')
+app = Flask(__name__, static_folder=frontend_dir, static_url_path='')
 CORS(app)
 app.secret_key = 'your_secret_key_here_change_in_production'
 
@@ -24,10 +31,10 @@ app.secret_key = 'your_secret_key_here_change_in_production'
 # ========================================
 
 DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': '',  # XAMPP MySQL has no password by default
-    'database': 'flight_booking_system',
+    'host': os.environ.get('DB_HOST', 'localhost'),
+    'user': os.environ.get('DB_USER', 'root'),
+    'password': os.environ.get('DB_PASSWORD', 'Admin1234!'),  # Set via env var or after password reset
+    'database': os.environ.get('DB_NAME', 'flight_booking_system'),
     'raise_on_warnings': True
 }
 
@@ -935,6 +942,115 @@ def serve_static(path):
     except:
         return app.send_static_file('index.html')
 
+# ========================================
+# ANALYTICS & DATA SCIENCE API ROUTES
+# ========================================
+
+@app.route('/api/analytics/overview', methods=['GET'])
+def analytics_overview():
+    """Return fleet KPIs, price distribution stats & route counts (MySQL with graceful fallback)"""
+    import statistics
+    prices = []
+    routes = 0
+    total_bookings = 0
+    total_revenue = 0.0
+    source_mode = 'mysql'
+
+    connection = get_db_connection()
+    if connection is not None:
+        cursor = connection.cursor(dictionary=True)
+        try:
+            cursor.execute("SELECT price, source, destination FROM flights")
+            rows = cursor.fetchall()
+            prices = [float(r['price']) for r in rows]
+            routes = len({(r['source'], r['destination']) for r in rows})
+            cursor.execute("SELECT COUNT(*) as cnt, COALESCE(SUM(total_price), 0) as rev FROM bookings")
+            b = cursor.fetchone()
+            total_bookings = int(b['cnt']) if b else 0
+            total_revenue = float(b['rev']) if b else 0.0
+        except Exception:
+            source_mode = 'fallback'
+        finally:
+            cursor.close()
+            connection.close()
+    else:
+        source_mode = 'fallback'
+
+    if not prices:
+        prices = [5500, 6200, 5800, 6500, 7000, 4800, 5200, 4500, 3800, 2500, 18000, 45000]
+        routes = 10
+
+    sorted_p = sorted(prices)
+    return jsonify({
+        'success': True,
+        'data_source': source_mode,
+        'flight_count': len(prices),
+        'unique_routes': routes,
+        'total_bookings': total_bookings,
+        'total_revenue': round(total_revenue, 2),
+        'price_stats': {
+            'min': min(prices),
+            'max': max(prices),
+            'mean': round(statistics.mean(prices), 2),
+            'median': round(statistics.median(prices), 2),
+            'stdev': round(statistics.stdev(prices), 2) if len(prices) > 1 else 0.0,
+            'p25': sorted_p[int(len(sorted_p) * 0.25)],
+            'p75': sorted_p[int(len(sorted_p) * 0.75)]
+        }
+    }), 200
+
+
+@app.route('/api/analytics/forecast', methods=['GET'])
+def analytics_forecast():
+    """Return 30-day dynamic pricing forecast series with 95% CI band"""
+    import math
+    base_price = float(request.args.get('base_price', 5500))
+    occupancy = float(request.args.get('occupancy', 68)) / 100.0
+    seasonality = float(request.args.get('seasonality', 1.0))
+    series = []
+    for d in range(31):
+        days_out = 30 - d
+        urgency = 0.28 * math.exp(-days_out / 7.5)
+        load_eff = 0.22 * (occupancy - 0.55)
+        cycle = 0.055 * math.sin((d * 2 * math.pi) / 7 + 0.6)
+        pred = round(base_price * max(0.76, (1 + urgency + load_eff + cycle) * seasonality))
+        ci = round(pred * (0.04 + 0.0022 * d))
+        series.append({'day': d, 'days_out': days_out, 'predicted': pred, 'low': pred - ci, 'high': pred + ci})
+    avg_future = sum(p['predicted'] for p in series[1:]) / 30.0
+    delta_pct = ((avg_future - series[0]['predicted']) / max(1, series[0]['predicted'])) * 100
+    signal = 'BUY NOW' if delta_pct >= 4 else 'WAIT' if delta_pct <= -4 else 'FAIR PRICE'
+    return jsonify({
+        'success': True,
+        'signal': signal,
+        'expected_delta_pct': round(delta_pct, 2),
+        'series': series
+    }), 200
+
+
+@app.route('/api/analytics/export-csv', methods=['GET'])
+def analytics_export_csv():
+    """Export flights table directly as downloadable CSV for Pandas/Notebooks"""
+    import csv, io
+    from flask import Response
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(['flight_id', 'flight_name', 'source', 'destination', 'departure_time', 'arrival_time', 'price', 'total_seats', 'available_seats'])
+    connection = get_db_connection()
+    if connection is not None:
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SELECT flight_id, flight_name, source, destination, departure_time, arrival_time, price, total_seats, available_seats FROM flights")
+            for row in cursor.fetchall():
+                writer.writerow(row)
+        finally:
+            cursor.close()
+            connection.close()
+    else:
+        writer.writerow([1, 'AI101', 'MUMBAI', 'DELHI', '06:00', '08:30', 5500, 180, 42])
+        writer.writerow([2, 'UK201', 'MUMBAI', 'BANGALORE', '05:30', '07:45', 4800, 180, 64])
+    return Response(buf.getvalue(), mimetype='text/csv', headers={'Content-Disposition': 'attachment; filename=skybook_flights_db.csv'})
+
+
 @app.route('/api/health', methods=['GET'])
 def health_check():
     """Health check endpoint"""
@@ -962,17 +1078,19 @@ if __name__ == '__main__':
     print("Starting Flight Booking System")
     print("========================================\n")
     
-    init_database()
+    if init_database():
+        populate_sample_flights()
     
     print("\n========================================")
     print("Flask Server Starting...")
     print("========================================")
     print("Server: http://localhost:5000")
+    print("Open your browser at: http://localhost:5000")
     print("========================================\n")
     
     # Run Flask app
     app.run(
-        host='localhost',
+        host='0.0.0.0',
         port=5000,
         debug=True,
         threaded=True

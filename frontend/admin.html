@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Revenue &amp; Fleet Console - SkyBook</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo"><span class="logo-icon">✈</span><span class="logo-text">SkyBook</span><span class="logo-tag">Admin</span></a>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="search_flights.html" class="nav-link">Flights</a>
+                <a href="booking.html" class="nav-link">Cabin Explorer</a>
+                <a href="analytics.html" class="nav-link">Revenue Lab</a>
+                <a href="admin.html" class="nav-link active">Admin</a>
+            </div>
+            <div class="nav-auth">
+                <span class="user-display admin-badge">★ admin123@gmail.com</span>
+                <button class="btn-logout btn-sm" onclick="handleLogout()">Logout</button>
+            </div>
+            <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <section class="admin-section" id="adminShell" style="display:none;">
+        <div class="admin-header">
+            <div>
+                <span class="pill-badge gold">★ Protected Administrator Console</span>
+                <h1 style="margin-top:0.35rem;">Revenue &amp; Fleet Command Center</h1>
+            </div>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                <button class="btn-glass btn-sm" onclick="exportAllBookingsCSV()">↓ Bookings CSV</button>
+                <a href="analytics.html" class="btn-cream btn-sm">Open Full Revenue Lab →</a>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchAdminTab('dashboard', this)">Revenue Dashboard</button>
+            <button class="tab-btn" onclick="switchAdminTab('users', this)">Users</button>
+            <button class="tab-btn" onclick="switchAdminTab('flights', this)">Fleet &amp; Flights</button>
+            <button class="tab-btn" onclick="switchAdminTab('bookings', this)">Bookings</button>
+        </div>
+
+        <div id="dashboard-tab" class="admin-tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card"><h3>Projected Total Revenue</h3><p class="stat-number" id="projRevenue">₹0</p></div>
+                <div class="stat-card"><h3>Net Operating Profit</h3><p class="stat-number" id="netProfit">₹0</p></div>
+                <div class="stat-card"><h3>Live Session Bookings</h3><p class="stat-number" id="totalBookings">0</p></div>
+                <div class="stat-card"><h3>Registered Users</h3><p class="stat-number" id="totalUsers">0</p></div>
+            </div>
+            <div class="analytics-grid-2">
+                <div class="chart-card">
+                    <h3>Top Revenue Routes (Live + Fleet Baseline)</h3>
+                    <div class="chart-canvas-wrap"><canvas id="admTopRoutes" height="240"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Cabin Class Revenue Contribution</h3>
+                    <div id="admCabinBars" style="display:flex;flex-direction:column;gap:0.9rem;margin-top:0.5rem;"></div>
+                    <p style="font-size:0.82rem;color:var(--text-dim);margin-top:auto;">Open the <strong>Full Revenue Lab</strong> for the 12-month forecast, Load vs Yield quadrant, and Break-Even simulator.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="users-tab" class="admin-tab-content">
+            <div class="admin-panel">
+                <h2>User Directory</h2>
+                <div class="table-wrapper"><table class="admin-table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <div id="flights-tab" class="admin-tab-content">
+            <div class="admin-panel">
+                <h2>Add Flight to Live Fleet</h2>
+                <div class="add-flight-form">
+                    <form id="flightForm" class="form-inline">
+                        <input type="text" id="flightName" placeholder="Code (e.g., SK909)" required>
+                        <select id="flightAircraft">
+                            <option value="a320neo">Airbus A320neo</option>
+                            <option value="b737max">Boeing 737 MAX 8</option>
+                            <option value="b787">Boeing 787-9</option>
+                            <option value="a380">Airbus A380-800</option>
+                        </select>
+                        <input type="text" id="flightSource" placeholder="Source City" required>
+                        <input type="text" id="flightDest" placeholder="Destination City" required>
+                        <input type="time" id="flightDepTime" required>
+                        <input type="time" id="flightArrTime" required>
+                        <input type="number" id="flightPrice" placeholder="Fare (₹)" required>
+                        <input type="number" id="flightSeats" placeholder="Seats" value="180" required>
+                        <button type="submit" class="btn-cream btn-sm">+ Add Flight</button>
+                    </form>
+                </div>
+                <div class="table-wrapper"><table class="admin-table"><thead><tr><th>Flight</th><th>Aircraft</th><th>Route</th><th>Times</th><th>Fare</th><th>Seats Open</th></tr></thead><tbody id="flightsTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <div id="bookings-tab" class="admin-tab-content">
+            <div class="admin-panel">
+                <h2>All Bookings</h2>
+                <div class="table-wrapper"><table class="admin-table"><thead><tr><th>Ref</th><th>Passenger</th><th>Flight</th><th>Aircraft</th><th>Seats</th><th>Fare</th><th>Actions</th></tr></thead><tbody id="bookingsTableBody"></tbody></table></div>
+                <p id="noBookingsMessage" class="no-data" style="display:none;">No bookings yet</p>
+            </div>
+        </div>
+    </section>
+
+    <script src="data-engine.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            ensureDemoAccounts();
+            // Strictly enforce admin123@gmail.com / admin123 verified session!
+            if (!isAdmin()) {
+                showMessage('Access denied — authorized administrator login required.', 'error');
+                setTimeout(() => { window.location.href = 'login.html'; }, 800);
+                return;
+            }
+            document.getElementById('adminShell').style.display = 'block';
+            renderDashboard();
+            displayFlights();
+        });
+
+        function switchAdminTab(tab, btn) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.admin-tabs .tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active'); btn.classList.add('active');
+            if (tab === 'users') displayUsers();
+            if (tab === 'bookings') displayBookings();
+        }
+
+        function renderDashboard() {
+            const flights = SkyData.getAllFlights();
+            const rev = SkyData.computeRevenueAnalytics(flights);
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            document.getElementById('projRevenue').textContent = SkyData.formatINR(rev.totalRev);
+            document.getElementById('netProfit').textContent = SkyData.formatINR(rev.netProfit);
+            document.getElementById('totalBookings').textContent = rev.localBookingCount;
+            document.getElementById('totalUsers').textContent = users.length;
+
+            // Top Routes Canvas
+            const c = document.getElementById('admTopRoutes'), dpr = Math.min(window.devicePixelRatio || 1, 2), w = c.parentElement.clientWidth || 500, h = 240;
+            c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + 'px';
+            const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const maxR = rev.topRoutes[0]?.revenue || 1;
+            rev.topRoutes.slice(0, 6).forEach((r, i) => {
+                const y = 16 + i * 36;
+                ctx.fillStyle = '#b6c7dc'; ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.fillText(r.route, 6, y + 14);
+                ctx.fillStyle = 'rgba(107,182,245,0.16)'; ctx.fillRect(78, y + 2, w - 165, 20);
+                ctx.fillStyle = i === 0 ? '#e6c27a' : '#3c92df'; ctx.fillRect(78, y + 2, (r.revenue / maxR) * (w - 165), 20);
+                ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText('₹' + (r.revenue / 1e5).toFixed(1) + 'L', w - 6, y + 15);
+            });
+
+            const total = rev.cabinMix.reduce((s, x) => s + x.revenue, 0) || 1;
+            document.getElementById('admCabinBars').innerHTML = rev.cabinMix.map(m => `
+                <div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:4px;"><span>${m.cabin}</span><strong class="mono" style="color:${m.color}">${((m.revenue/total)*100).toFixed(1)}% · ${SkyData.formatINR(m.revenue)}</strong></div>
+                    <div style="height:12px;border-radius:999px;background:rgba(255,255,255,0.06);overflow:hidden;"><div style="height:100%;width:${(m.revenue/total)*100}%;background:${m.color};"></div></div>
+                </div>
+            `).join('');
+        }
+
+        function displayUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            document.getElementById('usersTableBody').innerHTML = users.map(u => `
+                <tr><td>#${u.id}</td><td>${u.name}</td><td>${u.email}</td><td><span class="pill-badge ${u.email === ADMIN_EMAIL ? 'gold' : 'sky'}">${u.email === ADMIN_EMAIL ? 'Admin' : 'Traveler'}</span></td>
+                <td>${u.email === ADMIN_EMAIL ? '—' : `<button class="btn-delete btn-sm" onclick="deleteUser(${u.id})">Delete</button>`}</td></tr>
+            `).join('');
+        }
+        function deleteUser(id) {
+            localStorage.setItem('users', JSON.stringify(JSON.parse(localStorage.getItem('users') || '[]').filter(u => u.id !== id)));
+            displayUsers(); renderDashboard();
+        }
+        function displayFlights() {
+            const flights = SkyData.getAllFlights();
+            document.getElementById('flightsTableBody').innerHTML = flights.slice(0, 30).map(f => `
+                <tr><td><strong>${f.flight_name}</strong></td><td>${f.aircraftShort}</td><td>${f.sourceCode} → ${f.destCode}</td><td class="mono">${f.departure_time}–${f.arrival_time}</td><td class="mono">${SkyData.formatINR(f.price)}</td><td class="mono">${f.available_seats}/${f.total_seats}</td></tr>
+            `).join('');
+        }
+        function displayBookings() {
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            document.getElementById('noBookingsMessage').style.display = bookings.length ? 'none' : 'block';
+            document.getElementById('bookingsTableBody').innerHTML = bookings.map(b => `
+                <tr><td class="mono">${b.bookingId}</td><td>${b.userName || 'Guest'}</td><td>${b.flightName}</td><td>${b.aircraftName || 'A320neo'}</td><td class="mono">${(b.seats || []).join(', ')}</td><td class="mono">${SkyData.formatINR(b.totalPrice)}</td>
+                <td><button class="btn-delete btn-sm" onclick="cancelBooking('${b.bookingId}')">Cancel</button></td></tr>
+            `).join('');
+        }
+        function cancelBooking(id) {
+            let all = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const t = all.find(x => x.bookingId === id);
+            if (t) SkyData.releaseSeats(t.flightName, t.seats || []);
+            localStorage.setItem('bookings', JSON.stringify(all.filter(x => x.bookingId !== id)));
+            displayBookings(); renderDashboard(); showMessage('Booking cancelled & seats freed', 'info');
+        }
+        function exportAllBookingsCSV() {
+            const b = JSON.parse(localStorage.getItem('bookings') || '[]');
+            if (!b.length) { showMessage('No bookings yet', 'info'); return; }
+            SkyData.exportToCSV(b.map(x => ({ bookingId: x.bookingId, flightName: x.flightName, aircraft: x.aircraftName, seats: (x.seats||[]).join(' '), totalPrice: x.totalPrice })), 'skybook_bookings.csv');
+        }
+        document.getElementById('flightForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const f = {
+                id: Date.now(), name: flightName.value.trim().toUpperCase(), aircraft: flightAircraft.value,
+                source: flightSource.value.trim().toUpperCase(), dest: flightDest.value.trim().toUpperCase(),
+                dep: flightDepTime.value, arr: flightArrTime.value, price: +flightPrice.value, seats: +flightSeats.value
+            };
+            const list = JSON.parse(localStorage.getItem('flights') || '[]');
+            list.push(f); localStorage.setItem('flights', JSON.stringify(list));
+            e.target.reset(); displayFlights(); renderDashboard();
+            showMessage(`Added ${f.name} (${SkyData.AIRCRAFT_TYPES[f.aircraft].shortName}) to live fleet!`, 'success');
+        });
+    </script>
+</body>
+</html>
