@@ -119,6 +119,8 @@
             document.getElementById('adminShell').style.display = 'block';
             renderDashboard();
             displayFlights();
+            let rt;
+            window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderDashboard, 150); });
         });
 
         function switchAdminTab(tab, btn) {
@@ -139,16 +141,19 @@
             document.getElementById('totalUsers').textContent = users.length;
 
             // Top Routes Canvas
-            const c = document.getElementById('admTopRoutes'), dpr = Math.min(window.devicePixelRatio || 1, 2), w = c.parentElement.clientWidth || 500, h = 240;
-            c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + 'px';
+            const c = document.getElementById('admTopRoutes'), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(260, c.parentElement.clientWidth || 500), h = 240;
+            c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = '100%'; c.style.height = h + 'px';
             const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            const barX = w < 380 ? 68 : 78;
+            const barW = Math.max(60, w - barX - (w < 380 ? 62 : 85));
             const maxR = rev.topRoutes[0]?.revenue || 1;
             rev.topRoutes.slice(0, 6).forEach((r, i) => {
                 const y = 16 + i * 36;
-                ctx.fillStyle = '#b6c7dc'; ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.fillText(r.route, 6, y + 14);
-                ctx.fillStyle = 'rgba(107,182,245,0.16)'; ctx.fillRect(78, y + 2, w - 165, 20);
-                ctx.fillStyle = i === 0 ? '#e6c27a' : '#3c92df'; ctx.fillRect(78, y + 2, (r.revenue / maxR) * (w - 165), 20);
-                ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText('₹' + (r.revenue / 1e5).toFixed(1) + 'L', w - 6, y + 15);
+                ctx.fillStyle = '#b6c7dc'; ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.fillText(r.route, 4, y + 14);
+                ctx.fillStyle = 'rgba(107,182,245,0.16)'; ctx.fillRect(barX, y + 2, barW, 20);
+                ctx.fillStyle = i === 0 ? '#e6c27a' : '#3c92df'; ctx.fillRect(barX, y + 2, (r.revenue / maxR) * barW, 20);
+                ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText('₹' + (r.revenue / 1e5).toFixed(1) + 'L', w - 4, y + 15);
             });
 
             const total = rev.cabinMix.reduce((s, x) => s + x.revenue, 0) || 1;

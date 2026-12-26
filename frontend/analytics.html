@@ -44,7 +44,7 @@
     </section>
 
     <!-- Role Notice Banner for Non-Admins -->
-    <div style="max-width:1420px;margin:0 auto;padding:0 28px;" id="lockBannerWrap">
+    <div class="lock-banner-wrap" id="lockBannerWrap">
         <div class="admin-lock-banner">
             <div>
                 <strong style="color:var(--gold);">🔒 Sensitive Revenue &amp; Admin Analytics Protected</strong>
@@ -165,7 +165,7 @@
                 <div class="chart-card">
                     <h3>Revenue Share by Cabin Class</h3>
                     <div class="cc-sub">High-yield Royal Suites &amp; Business drive outsized profit</div>
-                    <div style="display:grid;grid-template-columns:180px 1fr;gap:1rem;align-items:center;">
+                    <div class="donut-grid">
                         <canvas id="cabinDonutCanvas" width="180" height="180"></canvas>
                         <div id="cabinMixLegend" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
                     </div>
@@ -229,7 +229,7 @@
                 <div class="chart-card-head">
                     <h3>Full Fleet &amp; Aircraft Dataset</h3>
                     <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-                        <input type="text" id="dsFilter" placeholder="Filter…" style="width:180px;padding:0.42rem 0.8rem;">
+                        <input type="text" id="dsFilter" class="ds-filter-input" placeholder="Filter…">
                         <button class="btn-cream btn-sm" onclick="exportFlightsCSV()">Download CSV</button>
                     </div>
                 </div>
@@ -399,15 +399,17 @@ print(df.groupby("aircraftName")["est_revenue"].sum().sort_values(ascending=Fals
             // 3. Top Routes
             const tr = prepCanvas('topRoutesChart', 270);
             const maxTR = rev.topRoutes[0]?.revenue || 1;
+            const trBarX = tr.w < 380 ? 68 : 76;
+            const trBarW = Math.max(60, tr.w - trBarX - (tr.w < 380 ? 64 : 98));
             rev.topRoutes.forEach((r, i) => {
                 const y = 14 + i * 31;
                 tr.ctx.fillStyle = '#b6c7dc'; tr.ctx.font = '600 10px "JetBrains Mono", monospace'; tr.ctx.textAlign = 'left';
-                tr.ctx.fillText(r.route, 6, y + 13);
-                const wBar = (r.revenue / maxTR) * (tr.w - 175);
-                tr.ctx.fillStyle = 'rgba(107,182,245,0.2)'; tr.ctx.fillRect(76, y + 2, tr.w - 175, 18);
-                tr.ctx.fillStyle = i < 2 ? '#e6c27a' : '#3c92df'; tr.ctx.fillRect(76, y + 2, wBar, 18);
+                tr.ctx.fillText(r.route, 4, y + 13);
+                const wBar = (r.revenue / maxTR) * trBarW;
+                tr.ctx.fillStyle = 'rgba(107,182,245,0.2)'; tr.ctx.fillRect(trBarX, y + 2, trBarW, 18);
+                tr.ctx.fillStyle = i < 2 ? '#e6c27a' : '#3c92df'; tr.ctx.fillRect(trBarX, y + 2, wBar, 18);
                 tr.ctx.fillStyle = '#fff'; tr.ctx.textAlign = 'right';
-                tr.ctx.fillText('₹' + (r.revenue / 1e5).toFixed(1) + 'L', tr.w - 6, y + 14);
+                tr.ctx.fillText('₹' + (r.revenue / 1e5).toFixed(1) + 'L', tr.w - 4, y + 14);
             });
 
             // 4. Quadrant Scatter (Load vs Yield)
@@ -482,16 +484,20 @@ print(df.groupby("aircraftName")["est_revenue"].sum().sort_values(ascending=Fals
             const nodes = Object.keys(deg).map(c => ({ city: c, code: SkyData.CITY_COORDS[c].code, deg: deg[c], ...proj(SkyData.CITY_COORDS[c].lat, SkyData.CITY_COORDS[c].lon), r: Math.min(14, 4 + deg[c] * 0.55) }));
             nodes.forEach(n => {
                 net.ctx.fillStyle = '#e6c27a'; net.ctx.beginPath(); net.ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); net.ctx.fill();
-                net.ctx.fillStyle = '#fff'; net.ctx.font = '600 10px "JetBrains Mono", monospace'; net.ctx.fillText(n.code, n.x + n.r + 4, n.y + 3);
+                net.ctx.fillStyle = '#fff'; net.ctx.font = '600 ' + (net.w < 380 ? '9px' : '10px') + ' "JetBrains Mono", monospace';
+                if (n.code === 'BOM' || n.code === 'BLR') { net.ctx.textAlign = 'right'; net.ctx.fillText(n.code, n.x - n.r - 4, n.y + 3); }
+                else if (n.code === 'PNQ') { net.ctx.textAlign = 'left'; net.ctx.fillText(n.code, n.x + n.r + 3, n.y + 10); }
+                else { net.ctx.textAlign = 'left'; net.ctx.fillText(n.code, n.x + n.r + 4, n.y + 3); }
             });
+            net.ctx.textAlign = 'left';
             document.getElementById('networkCanvas').onmousemove = e => {
                 const r = e.target.getBoundingClientRect(), hit = nodes.find(n => Math.hypot(n.x - (e.clientX - r.left), n.y - (e.clientY - r.top)) < n.r + 10);
                 document.getElementById('networkHoverPill').textContent = hit ? `${hit.city} (${hit.code}) · ${hit.deg} routes` : 'Hover a hub';
             };
 
             const corr = SkyData.computeCorrelationMatrix(ALL_FLIGHTS);
-            const cm = prepCanvas('corrCanvas', 310), n = corr.labels.length, ml = 68, mt = 30, cw = (cm.w - ml - 14) / n, ch = (cm.h - mt - 16) / n;
-            cm.ctx.font = '600 10px "JetBrains Mono", monospace';
+            const cm = prepCanvas('corrCanvas', 310), n = corr.labels.length, ml = cm.w < 380 ? 52 : 68, mt = 30, cw = (cm.w - ml - 8) / n, ch = (cm.h - mt - 16) / n;
+            cm.ctx.font = '600 ' + (cm.w < 380 ? '8.5px' : '10px') + ' "JetBrains Mono", monospace';
             corr.labels.forEach((lbl, i) => {
                 cm.ctx.fillStyle = '#b6c7dc'; cm.ctx.textAlign = 'center'; cm.ctx.fillText(lbl, ml + i * cw + cw / 2, 18);
                 cm.ctx.textAlign = 'right'; cm.ctx.fillText(lbl, ml - 8, mt + i * ch + ch / 2 + 3);
@@ -520,9 +526,9 @@ print(df.groupby("aircraftName")["est_revenue"].sum().sort_values(ascending=Fals
         }
 
         function renderSustainability() {
-            const hm = prepCanvas('demandHeatmapCanvas', 290), days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], hrs = [6,8,10,12,14,16,18,20,22], ml = 46, mt = 28, cw = (hm.w - ml - 14) / hrs.length, ch = (hm.h - mt - 18) / days.length, rng = SkyData.mulberry32(777);
-            hm.ctx.font = '10px "JetBrains Mono", monospace';
-            hrs.forEach((hr, j) => { hm.ctx.fillStyle = '#7f96b3'; hm.ctx.textAlign = 'center'; hm.ctx.fillText(`${hr}:00`, ml + j * cw + cw / 2, 16); });
+            const hm = prepCanvas('demandHeatmapCanvas', 290), days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], hrs = [6,8,10,12,14,16,18,20,22], ml = hm.w < 380 ? 34 : 46, mt = 28, cw = (hm.w - ml - 8) / hrs.length, ch = (hm.h - mt - 18) / days.length, rng = SkyData.mulberry32(777);
+            hm.ctx.font = (hm.w < 380 ? '8px' : '10px') + ' "JetBrains Mono", monospace';
+            hrs.forEach((hr, j) => { hm.ctx.fillStyle = '#7f96b3'; hm.ctx.textAlign = 'center'; hm.ctx.fillText(hm.w < 380 ? `${hr}h` : `${hr}:00`, ml + j * cw + cw / 2, 16); });
             days.forEach((d, i) => {
                 hm.ctx.fillStyle = '#b6c7dc'; hm.ctx.textAlign = 'right'; hm.ctx.fillText(d, ml - 8, mt + i * ch + ch / 2 + 3);
                 hrs.forEach((hr, j) => {
@@ -597,6 +603,17 @@ print(df.groupby("aircraftName")["est_revenue"].sum().sort_values(ascending=Fals
             renderRoleHeaderAndKPIs();
             initPricing();
             if (ADMIN_MODE()) renderDataset('');
+        });
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                const active = document.querySelector('.lab-tab-btn.active')?.dataset.tab || 'pricing';
+                if (active === 'pricing') updatePricing();
+                else if (active === 'eda') renderEDA();
+                else if (active === 'sustainability') renderSustainability();
+                else if (active === 'revenue') renderRevenueTab();
+            }, 140);
         });
     </script>
 </body>

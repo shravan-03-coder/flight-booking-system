@@ -37,7 +37,7 @@
                     <div class="form-group"><label for="source">From</label><div class="autocomplete-wrapper"><input type="text" id="source" placeholder="Departure city" autocomplete="off" required><ul id="sourceDropdown" class="dropdown-list" style="display:none;"></ul></div></div>
                     <div class="form-group"><label for="destination">To</label><div class="autocomplete-wrapper"><input type="text" id="destination" placeholder="Arrival city" autocomplete="off" required><ul id="destinationDropdown" class="dropdown-list" style="display:none;"></ul></div></div>
                     <div class="form-group"><label for="departureDate">Departure</label><input type="date" id="departureDate" required></div>
-                    <div class="form-group" style="max-width:120px;"><label for="passengers">Pax</label><input type="number" id="passengers" min="1" max="6" value="1" required></div>
+                    <div class="form-group search-pax-group"><label for="passengers">Pax</label><input type="number" id="passengers" min="1" max="6" value="1" required></div>
                 </div>
                 <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
                     <button type="submit" class="btn-cream">Search Flights →</button>
@@ -99,7 +99,8 @@
             renderSortedResults();
         }
         function drawSparkline(series) {
-            const c = document.getElementById('fsSparkline'), dpr = Math.min(window.devicePixelRatio || 1, 2), w = c.parentElement.clientWidth * 0.42 || 280, h = 68;
+            const c = document.getElementById('fsSparkline'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(200, c.clientWidth || c.parentElement.clientWidth || 280), h = 68;
             c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = '100%'; c.style.height = h + 'px';
             const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
             const min = Math.min(...series.map(s => s.predicted)) * 0.96, max = Math.max(...series.map(s => s.predicted)) * 1.04;
@@ -107,6 +108,11 @@
             series.forEach((p, i) => { const x = 8 + (i / 30) * (w - 16), y = h - 10 - ((p.predicted - min) / Math.max(1, max - min)) * (h - 20); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
             ctx.stroke();
         }
+        window.addEventListener('resize', () => {
+            if (currentMatches.length && document.getElementById('forecastStrip').style.display !== 'none') {
+                drawSparkline(SkyData.forecastPriceSeries(currentMatches[0]).series);
+            }
+        });
         function runSearch(from, to) {
             const src = String(from).trim().toUpperCase(), dst = String(to).trim().toUpperCase();
             document.getElementById('loadingMessage').style.display = 'block';

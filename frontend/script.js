@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupCityAutocomplete('heroDest', 'heroDestDropdown');
 
     ensureDemoAccounts();
+    syncMobileMenu();
     updateUserDisplay();
     applyRoleVisibility();
 
@@ -61,9 +62,58 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+function syncMobileMenu() {
+    const navbar = document.querySelector('.navbar');
+    if (!navbar) return;
+    let mobileMenu = document.getElementById('mobileMenu');
+    if (!mobileMenu) {
+        mobileMenu = document.createElement('div');
+        mobileMenu.className = 'mobile-menu';
+        mobileMenu.id = 'mobileMenu';
+        navbar.insertAdjacentElement('afterend', mobileMenu);
+    }
+    const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const cur = getCurrentUser();
+    const admin = isAdmin();
+    const links = [
+        { href: 'index.html', label: 'Home' },
+        { href: 'search_flights.html', label: 'Flights' },
+        { href: 'booking.html', label: 'Cabin Explorer' },
+        { href: 'my_bookings.html', label: 'My Trips' },
+        { href: 'analytics.html', label: 'Analytics' }
+    ];
+    if (admin) links.push({ href: 'admin.html', label: '★ Admin Console' });
+
+    const userHtml = cur
+        ? `<div class="mobile-user-chip${admin ? ' admin-badge' : ''}">${admin ? `★ ${cur.name} (Admin)` : cur.name}</div>`
+        : '';
+    const navHtml = links.map(l =>
+        `<a href="${l.href}" class="mobile-link${page === l.href ? ' active' : ''}">${l.label}</a>`
+    ).join('');
+    const authHtml = cur
+        ? `<button type="button" class="mobile-link mobile-logout" onclick="handleLogout()">Logout</button>`
+        : `<a href="login.html" class="mobile-link mobile-login">Login / Register</a>`;
+
+    mobileMenu.innerHTML = userHtml + navHtml + authHtml;
+    mobileMenu.querySelectorAll('a.mobile-link').forEach(a => {
+        a.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+            document.querySelector('.hamburger')?.classList.remove('active');
+        });
+    });
+}
+
 function toggleMobileMenu() {
-    const mobileMenu = document.getElementById('mobileMenu');
-    if (mobileMenu) mobileMenu.classList.toggle('active');
+    let mobileMenu = document.getElementById('mobileMenu');
+    if (!mobileMenu) {
+        syncMobileMenu();
+        mobileMenu = document.getElementById('mobileMenu');
+    }
+    const hamburger = document.querySelector('.hamburger');
+    if (mobileMenu) {
+        const open = mobileMenu.classList.toggle('active');
+        if (hamburger) hamburger.classList.toggle('active', open);
+    }
 }
 
 document.addEventListener('click', function (event) {
@@ -71,6 +121,7 @@ document.addEventListener('click', function (event) {
     const mobileMenu = document.getElementById('mobileMenu');
     if (mobileMenu && hamburger && !hamburger.contains(event.target) && !mobileMenu.contains(event.target)) {
         mobileMenu.classList.remove('active');
+        hamburger.classList.remove('active');
     }
 });
 
@@ -165,11 +216,12 @@ function showMessage(message, type = 'info') {
     }[type] || { bg: 'rgba(12, 30, 56, 0.96)', border: 'rgba(125,195,250,0.45)', color: '#edf5fd' };
 
     msgDiv.style.cssText = `
-        position: fixed; top: 82px; right: 24px; z-index: 4500;
-        padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: 0.86rem;
+        position: fixed; top: 74px; right: 16px; left: auto; z-index: 4500;
+        padding: 12px 16px; border-radius: 14px; font-weight: 600; font-size: 0.86rem;
         background: ${palette.bg}; color: ${palette.color}; border: 1px solid ${palette.border};
         backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(0,0,0,0.48);
-        animation: slideInRight 0.28s ease; max-width: 360px;
+        animation: slideInRight 0.28s ease; max-width: min(360px, calc(100vw - 32px));
+        word-break: break-word;
     `;
     document.body.appendChild(msgDiv);
     setTimeout(() => { msgDiv.style.opacity = '0'; msgDiv.style.transition = 'opacity 0.25s'; setTimeout(() => msgDiv.remove(), 260); }, 2900);

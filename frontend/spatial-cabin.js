@@ -159,7 +159,7 @@
 
         const ctx = canvas.getContext('2d');
         let dpr = Math.min(window.devicePixelRatio || 1, 2);
-        let width = 1200, height = 560;
+        let width = 1200, height = 560, viewScale = 1, lastBob = 0;
         let animId = null, startTime = performance.now();
         let hoveredSeat = null, seatHitBoxes = [];
         let isDragging = false, dragStartX = 0, dragCamStart = 0, didDragMove = false;
@@ -204,8 +204,9 @@
 
         function resize() {
             const rect = canvas.getBoundingClientRect();
-            width = Math.max(320, rect.width || canvas.parentElement?.clientWidth || 1200);
-            height = Math.max(320, rect.height || canvas.parentElement?.clientHeight || 560);
+            width = Math.max(300, rect.width || canvas.parentElement?.clientWidth || 1200);
+            height = Math.max(260, rect.height || canvas.parentElement?.clientHeight || 560);
+            viewScale = width < 760 ? Math.max(0.58, width / 760) : 1;
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
@@ -507,8 +508,10 @@
             const s = box.seat;
             const rect = canvas.getBoundingClientRect();
             const scaleX = rect.width / width, scaleY = rect.height / height;
-            el.style.left = `${Math.max(92, Math.min(rect.width - 92, (box.x + box.w / 2) * scaleX))}px`;
-            el.style.top = `${Math.max(98, box.y * scaleY)}px`;
+            const sx = width * 0.5 + (box.x + box.w / 2) * viewScale;
+            const sy = height * 0.5 + lastBob + box.y * viewScale;
+            el.style.left = `${Math.max(92, Math.min(rect.width - 92, sx * scaleX))}px`;
+            el.style.top = `${Math.max(98, sy * scaleY)}px`;
             const tierName = global.SkyData ? global.SkyData.CABIN_TIERS[s.cabin].label : s.cabin;
             const priceText = global.SkyData ? global.SkyData.formatINR(s.price) : `₹${s.price}`;
             el.innerHTML = `
@@ -525,10 +528,15 @@
             ctx.save(); ctx.scale(dpr, dpr);
             drawSkyBackdrop(ctx, width, height, cameraX, timeSec, opts.skyMood);
             const bob = opts.autoCruise ? Math.sin(timeSec * 1.1) * 3.5 : 0;
-            const ox = width * 0.5 - cameraX;
-            const oy = height * 0.5 - layoutMeta.fuseH * 0.5 + bob;
+            lastBob = bob;
+            ctx.save();
+            ctx.translate(width * 0.5, height * 0.5 + bob);
+            ctx.scale(viewScale, viewScale);
+            const ox = -cameraX;
+            const oy = -layoutMeta.fuseH * 0.5;
             drawRealisticAircraft(ox, oy, timeSec);
             drawCabinFloorsAndSeats(ox, oy);
+            ctx.restore();
             ctx.restore();
             animId = requestAnimationFrame(render);
         }
@@ -539,22 +547,28 @@
             return { x: e.clientX - rect.left, y: e.clientY - rect.top };
         }
         function hitTest(px, py) {
+            const wx = (px - width * 0.5) / viewScale;
+            const wy = (py - height * 0.5 - lastBob) / viewScale;
             for (let i = seatHitBoxes.length - 1; i >= 0; i--) {
                 const b = seatHitBoxes[i];
-                if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) return b;
+                if (wx >= b.x && wx <= b.x + b.w && wy >= b.y && wy <= b.y + b.h) return b;
             }
             return null;
         }
 
         if (opts.interactive) {
-            canvas.addEventListener('pointerdown', e => { isDragging = true; didDragMove = false; dragStartX = e.clientX; dragCamStart = targetCameraX; });
+            canvas.addEventListener('pointerdown', e => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                isDragging = true; didDragMove = false; dragStartX = e.clientX; dragCamStart = targetCameraX;
+            });
             window.addEventListener('pointermove', e => {
                 if (isDragging) {
                     const dx = e.clientX - dragStartX;
-                    if (Math.abs(dx) > 5) didDragMove = true;
-                    targetCameraX = Math.max(220, Math.min(layoutMeta.fuseEnd - 120, dragCamStart - dx * 1.1));
+                    if (Math.abs(dx) > 6) didDragMove = true;
+                    targetCameraX = Math.max(220, Math.min(layoutMeta.fuseEnd - 120, dragCamStart - (dx / viewScale) * 1.05));
                     return;
                 }
+                if (e.pointerType === 'touch') return;
                 const pt = getCanvasPoint(e);
                 const box = hitTest(pt.x, pt.y);
                 hoveredSeat = box ? box.seat : null;
@@ -672,12 +686,16 @@
             ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0);
             ctx.lineTo(w, h * 0.2 + py * 0.3); ctx.quadraticCurveTo(w * 0.5, h * 0.28 + py * 0.4, 0, h * 0.2 + py * 0.3); ctx.closePath(); ctx.fill();
 
-            const wx = w * 0.42 + px * 0.5, wy = h * 0.22 + py * 0.4, ww = w * 0.46, wh = h * 0.48;
+            const compact = w < 640;
+            const wx = (compact ? w * 0.14 : w * 0.42) + px * 0.5, wy = h * 0.22 + py * 0.4, ww = compact ? w * 0.72 : w * 0.46, wh = compact ? h * 0.36 : h * 0.48;
             drawSkyWindow(ctx, wx, wy, ww, wh, 54, t, skyMood, true);
             ctx.lineWidth = 14; ctx.strokeStyle = '#cbd8e6'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 54); ctx.stroke();
 
             // Aviation seats receding in perspective
-            [{ x: w * 0.08 + px * 0.9, y: h * 0.52 + py * 0.8, s: 1.08 }, { x: w * 0.22 + px * 0.7, y: h * 0.48 + py * 0.6, s: 0.84 }, { x: w * 0.34 + px * 0.5, y: h * 0.46 + py * 0.45, s: 0.66 }].forEach(r => {
+            const rows = compact
+                ? [{ x: w * 0.12 + px * 0.85, y: h * 0.58 + py * 0.7, s: 0.76 }, { x: w * 0.42 + px * 0.65, y: h * 0.56 + py * 0.5, s: 0.62 }]
+                : [{ x: w * 0.08 + px * 0.9, y: h * 0.52 + py * 0.8, s: 1.08 }, { x: w * 0.22 + px * 0.7, y: h * 0.48 + py * 0.6, s: 0.84 }, { x: w * 0.34 + px * 0.5, y: h * 0.46 + py * 0.45, s: 0.66 }];
+            rows.forEach(r => {
                 const bw = 136 * r.s, bh = 250 * r.s;
                 const sg = ctx.createLinearGradient(r.x, r.y, r.x + bw, r.y + bh);
                 sg.addColorStop(0, '#275182'); sg.addColorStop(1, '#132c4d');
@@ -699,12 +717,16 @@
                 ctx.fillStyle = '#fff8e8'; ctx.beginPath(); ctx.ellipse(lx, ly, rad, rad * 0.3, 0, 0, Math.PI * 2); ctx.fill();
             }
 
-            const wx = w * 0.04 + px * 0.4, wy = h * 0.23 + py * 0.4, ww = w * 0.46, wh = h * 0.5;
+            const compact = w < 640;
+            const wx = (compact ? w * 0.08 : w * 0.04) + px * 0.4, wy = h * 0.23 + py * 0.4, ww = compact ? w * 0.84 : w * 0.46, wh = compact ? h * 0.36 : h * 0.5;
             drawSkyWindow(ctx, wx, wy, ww, wh, 32, t, skyMood, true);
             ctx.lineWidth = 10; ctx.strokeStyle = '#c89d58'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 32); ctx.stroke();
             ctx.fillStyle = '#12423c'; ctx.beginPath(); ctx.roundRect(wx - 28, wy - 8, 56, wh + 32, 12); ctx.fill(); ctx.beginPath(); ctx.roundRect(wx + ww - 24, wy - 8, 56, wh + 32, 12); ctx.fill();
 
-            [{ x: w * 0.18 + px * 0.95, y: h * 0.49 + py * 0.85, s: 1.15 }, { x: w * 0.36 + px * 0.72, y: h * 0.46 + py * 0.65, s: 0.9 }, { x: w * 0.66 + px * 0.75, y: h * 0.47 + py * 0.65, s: 0.9 }].forEach(c => {
+            const chairs = compact
+                ? [{ x: w * 0.14 + px * 0.85, y: h * 0.59 + py * 0.7, s: 0.82 }, { x: w * 0.54 + px * 0.65, y: h * 0.57 + py * 0.55, s: 0.7 }]
+                : [{ x: w * 0.18 + px * 0.95, y: h * 0.49 + py * 0.85, s: 1.15 }, { x: w * 0.36 + px * 0.72, y: h * 0.46 + py * 0.65, s: 0.9 }, { x: w * 0.66 + px * 0.75, y: h * 0.47 + py * 0.65, s: 0.9 }];
+            chairs.forEach(c => {
                 const bw = 150 * c.s, bh = 250 * c.s;
                 const cg = ctx.createLinearGradient(c.x, c.y, c.x + bw, c.y + bh);
                 cg.addColorStop(0, '#2a7b6f'); cg.addColorStop(0.55, '#194f47'); cg.addColorStop(1, '#0f332e');
@@ -725,17 +747,19 @@
                 ctx.lineTo(cx + px * 0.55, cy + py * 0.45 + s); ctx.lineTo(cx + px * 0.55 - s, cy + py * 0.45); ctx.closePath(); ctx.stroke();
             });
 
-            const wx = w * 0.03 + px * 0.4, wy = h * 0.2 + py * 0.35, ww = w * 0.34, wh = h * 0.58;
+            const compact = w < 640;
+            const wx = (compact ? w * 0.1 : w * 0.03) + px * 0.4, wy = h * 0.21 + py * 0.35, ww = compact ? w * 0.8 : w * 0.34, wh = compact ? h * 0.38 : h * 0.58;
             drawSkyWindow(ctx, wx, wy, ww, wh, 26, t, skyMood, false);
             ctx.lineWidth = 8; ctx.strokeStyle = '#d4aa60'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 26); ctx.stroke();
 
-            const bx = w * 0.25 + px * 0.8, by = h * 0.61 + py * 0.7;
-            ctx.fillStyle = '#1f4f46'; ctx.beginPath(); ctx.roundRect(bx + 20, by - 46, w * 0.5, 92, 16); ctx.fill();
+            const bx = (compact ? w * 0.08 : w * 0.25) + px * 0.8, by = (compact ? h * 0.65 : h * 0.61) + py * 0.7;
+            const bwSuite = compact ? w * 0.84 : w * 0.56;
+            ctx.fillStyle = '#1f4f46'; ctx.beginPath(); ctx.roundRect(bx + 12, by - 42, bwSuite - 24, 88, 16); ctx.fill();
             ctx.strokeStyle = '#e6c27a'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.fillStyle = '#faf5ea'; ctx.beginPath(); ctx.roundRect(bx + 42, by + 2, w * 0.22, 68, 12); ctx.fill();
-            ctx.beginPath(); ctx.roundRect(bx + w * 0.28, by + 2, w * 0.22, 68, 12); ctx.fill();
-            ctx.fillStyle = '#ede2cd'; ctx.beginPath(); ctx.roundRect(bx, by + 58, w * 0.56, h * 0.34, 20); ctx.fill();
-            ctx.fillStyle = '#1c5da0'; ctx.beginPath(); ctx.roundRect(bx + w * 0.16, by + 135, w * 0.24, 90, 12); ctx.fill();
+            ctx.fillStyle = '#faf5ea'; ctx.beginPath(); ctx.roundRect(bx + 26, by + 2, bwSuite * 0.38, 60, 12); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.52, by + 2, bwSuite * 0.38, 60, 12); ctx.fill();
+            ctx.fillStyle = '#ede2cd'; ctx.beginPath(); ctx.roundRect(bx, by + 54, bwSuite, h * 0.34, 20); ctx.fill();
+            ctx.fillStyle = '#1c5da0'; ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.28, by + 122, bwSuite * 0.44, 90, 12); ctx.fill();
         }
 
         function render(now) {
