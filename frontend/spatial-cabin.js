@@ -10,110 +10,233 @@
 
     const SKY_PALETTES = {
         day: {
-            top: '#185999', mid: '#3a88d0', bot: '#9cd0f8',
-            cloudHi: 'rgba(255, 255, 255, 0.88)', cloudLo: 'rgba(182, 214, 244, 0.45)',
-            sunColor: 'rgba(255, 252, 232, 0.72)', contrail: 'rgba(255, 255, 255, 0.42)',
-            shadow: 'rgba(14, 48, 88, 0.24)', stars: false,
-            winTop: '#1f6bb8', winMid: '#5aa6ea', winHorizon: '#e4f2fe', winGround: '#c9dff2',
-            ridge1: 'rgba(255,255,255,0.75)', ridge2: 'rgba(218,236,252,0.88)'
+            top: '#0f4c8a', mid: '#3282cf', bot: '#9cd2fa', horizonGlow: 'rgba(235, 248, 255, 0.55)',
+            cloudCrown: 'rgba(255, 255, 255, 0.94)', cloudBody: 'rgba(228, 241, 253, 0.80)', cloudBase: 'rgba(136, 174, 214, 0.52)',
+            cirrus: 'rgba(255, 255, 255, 0.24)',
+            sunColor: 'rgba(255, 252, 232, 0.88)', sunRim: 'rgba(255, 238, 190, 0.32)', contrail: 'rgba(255, 255, 255, 0.48)',
+            shadow: 'rgba(10, 44, 84, 0.26)', stars: false, moon: false,
+            winTop: '#165fae', winMid: '#4c9ee8', winHorizon: '#e4f3ff', winGround: '#bfd9f0',
+            ridge1: 'rgba(255,255,255,0.88)', ridge1Shadow: 'rgba(166,204,238,0.65)',
+            ridge2: 'rgba(228,242,254,0.92)', ridge2Shadow: 'rgba(132,174,218,0.58)',
+            wingTint: '#f2f6fb', wingEdge: '#c8d6e6',
+            shaft: 'rgba(255, 251, 232, 0.20)', mote: 'rgba(255, 253, 240, 0.72)'
         },
         sunset: {
-            top: '#142d59', mid: '#3b649c', bot: '#e8b38f',
-            cloudHi: 'rgba(255, 236, 214, 0.78)', cloudLo: 'rgba(116, 102, 148, 0.45)',
-            sunColor: 'rgba(255, 224, 166, 0.62)', contrail: 'rgba(255, 238, 220, 0.36)',
-            shadow: 'rgba(12, 20, 44, 0.34)', stars: false,
-            winTop: '#243c72', winMid: '#b57b9c', winHorizon: '#f8cc9c', winGround: '#6f4e62',
-            ridge1: 'rgba(246,192,160,0.72)', ridge2: 'rgba(104,84,126,0.82)'
+            top: '#181e48', mid: '#5f3b68', bot: '#ed9e72', horizonGlow: 'rgba(255, 198, 134, 0.62)',
+            cloudCrown: 'rgba(255, 224, 192, 0.90)', cloudBody: 'rgba(224, 146, 132, 0.72)', cloudBase: 'rgba(72, 48, 86, 0.58)',
+            cirrus: 'rgba(255, 204, 174, 0.28)',
+            sunColor: 'rgba(255, 218, 146, 0.84)', sunRim: 'rgba(248, 136, 98, 0.38)', contrail: 'rgba(255, 224, 200, 0.42)',
+            shadow: 'rgba(26, 14, 42, 0.38)', stars: false, moon: false,
+            winTop: '#1e2554', winMid: '#a95c7d', winHorizon: '#ffc58c', winGround: '#5d394c',
+            ridge1: 'rgba(255,204,166,0.84)', ridge1Shadow: 'rgba(116,66,102,0.72)',
+            ridge2: 'rgba(196,120,126,0.86)', ridge2Shadow: 'rgba(64,42,74,0.80)',
+            wingTint: '#f4d8c4', wingEdge: '#9e7076',
+            shaft: 'rgba(255, 186, 118, 0.26)', mote: 'rgba(255, 220, 168, 0.78)'
         },
         night: {
-            top: '#030a16', mid: '#091b36', bot: '#133158',
-            cloudHi: 'rgba(148, 184, 224, 0.22)', cloudLo: 'rgba(22, 46, 82, 0.42)',
-            sunColor: 'rgba(214, 232, 255, 0.38)', contrail: 'rgba(195, 220, 255, 0.16)',
-            shadow: 'rgba(0, 0, 0, 0.46)', stars: true,
-            winTop: '#040d1d', winMid: '#0b2242', winHorizon: '#1d4675', winGround: '#071222',
-            ridge1: 'rgba(42,74,118,0.65)', ridge2: 'rgba(16,32,58,0.9)'
+            top: '#02060e', mid: '#071730', bot: '#122f56', horizonGlow: 'rgba(98, 152, 220, 0.22)',
+            cloudCrown: 'rgba(156, 192, 232, 0.30)', cloudBody: 'rgba(54, 86, 132, 0.36)', cloudBase: 'rgba(10, 22, 44, 0.52)',
+            cirrus: 'rgba(160, 198, 240, 0.08)',
+            sunColor: 'rgba(222, 238, 255, 0.58)', sunRim: 'rgba(130, 178, 238, 0.22)', contrail: 'rgba(190, 218, 255, 0.20)',
+            shadow: 'rgba(0, 0, 0, 0.52)', stars: true, moon: true,
+            winTop: '#030815', winMid: '#091f3e', winHorizon: '#1d4675', winGround: '#050e1c',
+            ridge1: 'rgba(84,120,168,0.48)', ridge1Shadow: 'rgba(16,32,58,0.78)',
+            ridge2: 'rgba(34,58,96,0.72)', ridge2Shadow: 'rgba(8,18,36,0.92)',
+            wingTint: '#5b718c', wingEdge: '#27384f',
+            shaft: 'rgba(148, 196, 255, 0.08)', mote: 'rgba(220, 238, 255, 0.45)'
         }
     };
+
+    const REDUCED_MOTION = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function createSkySeed() {
         const rng = global.SkyData ? global.SkyData.mulberry32(36000) : Math.random;
         const clouds = [];
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 30; i++) {
+            const layer = i < 9 ? 0 : i < 20 ? 1 : 2;
             const puffs = [];
-            const cnt = 3 + Math.floor(rng() * 4);
+            const cnt = layer === 0 ? 3 + Math.floor(rng() * 3) : 5 + Math.floor(rng() * 4);
             for (let p = 0; p < cnt; p++) {
-                puffs.push({ dx: (p - cnt / 2) * (36 + rng() * 20), dy: (rng() - 0.5) * 20, rx: 46 + rng() * 44, ry: 22 + rng() * 22 });
+                const t = p / Math.max(1, cnt - 1) - 0.5;
+                const arch = 1 - Math.abs(t) * 1.15;
+                puffs.push({
+                    dx: t * (layer === 0 ? 220 : 190) + (rng() - 0.5) * 28,
+                    dy: (layer === 0 ? 0 : -arch * 22) + (rng() - 0.5) * 14,
+                    rx: (layer === 0 ? 74 : 44 + arch * 36) + rng() * 30,
+                    ry: (layer === 0 ? 11 : 22 + arch * 20) + rng() * 14
+                });
             }
             clouds.push({
-                x: rng(), y: rng(), speed: 0.012 + rng() * 0.032,
-                scale: 0.7 + rng() * 0.9, layer: i < 10 ? 0 : 1, puffs
+                x: rng(), y: rng(),
+                speed: layer === 0 ? 0.008 + rng() * 0.008 : layer === 1 ? 0.016 + rng() * 0.016 : 0.032 + rng() * 0.024,
+                scale: layer === 0 ? 0.85 + rng() * 0.55 : layer === 1 ? 0.72 + rng() * 0.6 : 0.88 + rng() * 0.75,
+                layer, puffs
             });
         }
+        const starColors = ['rgba(255,255,255,', 'rgba(202,226,255,', 'rgba(255,240,210,', 'rgba(182,216,255,'];
         const stars = [];
-        for (let i = 0; i < 95; i++) {
-            stars.push({ x: rng(), y: rng(), r: 0.7 + rng() * 1.4, phase: rng() * Math.PI * 2 });
+        for (let i = 0; i < 120; i++) {
+            stars.push({
+                x: rng(), y: rng(), r: 0.6 + rng() * 1.6,
+                phase: rng() * Math.PI * 2, spd: 1.2 + rng() * 2.2,
+                color: starColors[Math.floor(rng() * starColors.length)]
+            });
         }
-        return { clouds, stars };
+        const cityLights = [];
+        for (let i = 0; i < 42; i++) {
+            cityLights.push({ x: rng(), y: 0.14 + rng() * 0.78, r: 0.9 + rng() * 1.5, phase: rng() * 6.28, warm: rng() > 0.3 });
+        }
+        const motes = [];
+        for (let i = 0; i < 24; i++) {
+            motes.push({ x: rng(), y: rng(), r: 0.9 + rng() * 1.7, spd: 0.01 + rng() * 0.025, phase: rng() * 6.28 });
+        }
+        return { clouds, stars, cityLights, motes };
     }
     const SKY = createSkySeed();
 
+    function drawVolumetricCloud(ctx, cx, cy, c, pal, layer) {
+        if (layer === 0) {
+            ctx.fillStyle = pal.cirrus;
+            c.puffs.forEach(p => {
+                ctx.beginPath();
+                ctx.ellipse(cx + p.dx * c.scale, cy + p.dy * c.scale, p.rx * c.scale, p.ry * c.scale, -0.06, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            return;
+        }
+        // Pass 1: cool underbelly shadow
+        c.puffs.forEach(p => {
+            const px = cx + p.dx * c.scale, py = cy + p.dy * c.scale + 10 * c.scale;
+            const rx = p.rx * c.scale * 1.02, ry = p.ry * c.scale * 0.92;
+            const sg = ctx.createRadialGradient(px, py + ry * 0.2, rx * 0.1, px, py, rx);
+            sg.addColorStop(0, pal.cloudBase);
+            sg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        });
+        // Pass 2: volumetric mid body
+        c.puffs.forEach(p => {
+            const px = cx + p.dx * c.scale, py = cy + p.dy * c.scale;
+            const rx = p.rx * c.scale, ry = p.ry * c.scale;
+            const bg = ctx.createRadialGradient(px, py - ry * 0.22, rx * 0.1, px, py, rx);
+            bg.addColorStop(0, pal.cloudBody);
+            bg.addColorStop(0.68, pal.cloudBody.replace(/[\d.]+\)$/, '0.28)'));
+            bg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        });
+        // Pass 3: sunlit top crown highlight
+        c.puffs.forEach(p => {
+            const px = cx + (p.dx + 4) * c.scale, py = cy + (p.dy - 9) * c.scale;
+            const rx = p.rx * c.scale * 0.78, ry = p.ry * c.scale * 0.66;
+            const hg = ctx.createRadialGradient(px, py - ry * 0.25, rx * 0.08, px, py, rx);
+            hg.addColorStop(0, pal.cloudCrown);
+            hg.addColorStop(0.7, pal.cloudCrown.replace(/[\d.]+\)$/, '0.22)'));
+            hg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = hg;
+            ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        });
+    }
+
     function drawSkyBackdrop(ctx, w, h, scrollX, timeSec, mood) {
         const pal = SKY_PALETTES[mood] || SKY_PALETTES.day;
+        const t = REDUCED_MOTION ? 0 : timeSec;
         const bg = ctx.createLinearGradient(0, 0, 0, h);
         bg.addColorStop(0, pal.top);
-        bg.addColorStop(0.52, pal.mid);
+        bg.addColorStop(0.54, pal.mid);
         bg.addColorStop(1, pal.bot);
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // Stars (night mode)
+        // Soft horizon haze sheen
+        const hor = ctx.createLinearGradient(0, h * 0.55, 0, h);
+        hor.addColorStop(0, 'rgba(255,255,255,0)');
+        hor.addColorStop(1, pal.horizonGlow);
+        ctx.fillStyle = hor;
+        ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+        // Stars, city-light bokeh & occasional shooting star (night mode)
         if (pal.stars) {
             SKY.stars.forEach(s => {
-                const tw = 0.45 + 0.55 * Math.sin(timeSec * 1.8 + s.phase);
-                ctx.fillStyle = `rgba(235, 244, 255, ${tw * 0.85})`;
+                const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.spd + s.phase));
+                ctx.fillStyle = `${s.color}${tw * 0.9})`;
                 ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
             });
-            // Distant city-light bokeh below cloud deck
-            ctx.fillStyle = 'rgba(255, 214, 140, 0.25)';
-            for (let i = 0; i < 28; i++) {
-                const lx = ((i * 131 - timeSec * 14) % w + w) % w;
-                const ly = h * (0.2 + (i % 7) * 0.11);
-                ctx.beginPath(); ctx.arc(lx, ly, 1.3, 0, Math.PI * 2); ctx.fill();
+            // Distant sparkling warm city clusters below the cloud deck
+            SKY.cityLights.forEach(cl => {
+                const lx = ((cl.x * (w + 180) + t * 14) % (w + 180)) - 90;
+                const ly = cl.y * h;
+                const pulse = 0.22 + 0.16 * Math.sin(t * 2.4 + cl.phase);
+                ctx.fillStyle = cl.warm ? `rgba(255, 214, 146, ${pulse})` : `rgba(176, 216, 255, ${pulse})`;
+                ctx.beginPath(); ctx.arc(lx, ly, cl.r, 0, Math.PI * 2); ctx.fill();
+            });
+            // Shooting star gliding once every ~9 seconds
+            if (!REDUCED_MOTION) {
+                const cycle = t % 9;
+                if (cycle < 1.1) {
+                    const prog = cycle / 1.1;
+                    const sx = w * (0.18 + prog * 0.45), sy = h * (0.06 + prog * 0.24);
+                    const mg = ctx.createLinearGradient(sx, sy, sx - 90, sy - 46);
+                    mg.addColorStop(0, `rgba(235, 246, 255, ${1 - prog})`);
+                    mg.addColorStop(1, 'rgba(235, 246, 255, 0)');
+                    ctx.strokeStyle = mg; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 90, sy - 46); ctx.stroke();
+                }
             }
         }
 
-        // Sun / Moon atmospheric halo
-        const sunX = w * 0.76, sunY = h * 0.18;
-        const sun = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, Math.max(w, h) * 0.55);
+        // Sun / Crescent Moon atmospheric halo
+        const sunX = mood === 'sunset' ? w * 0.78 : w * 0.75;
+        const sunY = mood === 'sunset' ? h * 0.28 : h * 0.18;
+        const sun = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, Math.max(w, h) * 0.56);
         sun.addColorStop(0, pal.sunColor);
-        sun.addColorStop(0.35, 'rgba(255,255,255,0.08)');
+        sun.addColorStop(0.18, pal.sunRim);
         sun.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = sun;
         ctx.fillRect(0, 0, w, h);
 
-        // Layered cumulus cloud banks drifting rapidly beneath cruising aircraft (moving right-to-left => jet flies left!)
-        [0, 1].forEach(layer => {
+        if (pal.moon) {
+            ctx.save();
+            ctx.fillStyle = '#eef5ff';
+            ctx.beginPath(); ctx.arc(sunX, sunY, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = pal.top;
+            ctx.beginPath(); ctx.arc(sunX + 9, sunY - 5, 19, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        } else {
+            ctx.fillStyle = mood === 'sunset' ? 'rgba(255,232,174,0.88)' : 'rgba(255,253,238,0.82)';
+            ctx.beginPath(); ctx.arc(sunX, sunY, mood === 'sunset' ? 28 : 20, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Tiny distant high-altitude passing aircraft far below clouds
+        if (!REDUCED_MOTION) {
+            const dx = w - (((t * 16) % (w + 300)) - 150);
+            const dy = h * 0.78;
+            const dcg = ctx.createLinearGradient(dx, dy, dx - 110, dy);
+            dcg.addColorStop(0, pal.contrail);
+            dcg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = dcg; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx - 110, dy); ctx.stroke();
+            ctx.fillStyle = mood === 'night' ? '#cde2ff' : 'rgba(255,255,255,0.8)';
+            ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 3-layer realistic volumetric cloud banks (moving left-to-right => jet flies left!)
+        [0, 1, 2].forEach(layer => {
+            const parallax = layer === 0 ? 0.04 : layer === 1 ? 0.10 : 0.20;
+            const spdMult = layer === 0 ? 22 : layer === 1 ? 48 : 88;
             SKY.clouds.filter(c => c.layer === layer).forEach(c => {
-                const drift = (timeSec * (layer === 0 ? 18 : 42) * (c.speed * 18) + scrollX * (layer === 0 ? 0.08 : 0.18));
-                const cx = ((c.x * (w + 480) + drift) % (w + 480)) - 240;
+                const drift = t * spdMult * (c.speed * 16) + scrollX * parallax;
+                const spanW = w + 560;
+                const cx = ((c.x * spanW + drift) % spanW) - 280;
                 const cy = c.y * h;
-                c.puffs.forEach(p => {
-                    const px = cx + p.dx * c.scale, py = cy + p.dy * c.scale;
-                    const rx = p.rx * c.scale, ry = p.ry * c.scale;
-                    const cg = ctx.createRadialGradient(px, py - ry * 0.25, rx * 0.12, px, py, rx);
-                    cg.addColorStop(0, pal.cloudHi);
-                    cg.addColorStop(0.65, pal.cloudLo);
-                    cg.addColorStop(1, 'rgba(255,255,255,0)');
-                    ctx.fillStyle = cg;
-                    ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-                });
+                drawVolumetricCloud(ctx, cx, cy, c, pal, layer);
             });
         });
 
-        // Subtle atmospheric horizon vignette
-        const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        // Subtle atmospheric edge vignette
+        const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.32, w * 0.5, h * 0.5, Math.max(w, h) * 0.80);
         vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, 'rgba(3, 12, 26, 0.38)');
+        vig.addColorStop(1, mood === 'night' ? 'rgba(1, 5, 14, 0.48)' : 'rgba(6, 20, 44, 0.28)');
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, w, h);
     }
@@ -204,9 +327,11 @@
 
         function resize() {
             const rect = canvas.getBoundingClientRect();
-            width = Math.max(300, rect.width || canvas.parentElement?.clientWidth || 1200);
-            height = Math.max(260, rect.height || canvas.parentElement?.clientHeight || 560);
-            viewScale = width < 760 ? Math.max(0.58, width / 760) : 1;
+            width = Math.max(280, rect.width || canvas.parentElement?.clientWidth || 1200);
+            height = Math.max(240, rect.height || canvas.parentElement?.clientHeight || 560);
+            const sx = width < 820 ? width / 740 : 1;
+            const sy = height < 440 ? height / 460 : 1;
+            viewScale = Math.max(0.50, Math.min(1, sx, sy));
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
@@ -234,19 +359,36 @@
                     { x: wingX + 90, y: oy + fuseH + span * 0.42 }
                 ];
 
-            enginePositions.forEach(ep => {
-                const trailLen = 780;
+            enginePositions.forEach((ep, ei) => {
+                const trailLen = 840;
                 const cg = ctx.createLinearGradient(ep.x + 88, ep.y, ep.x + 88 + trailLen, ep.y);
                 cg.addColorStop(0, pal.contrail);
+                cg.addColorStop(0.55, pal.contrail.replace(/[\d.]+\)$/, '0.18)'));
                 cg.addColorStop(1, 'rgba(255,255,255,0)');
                 ctx.fillStyle = cg;
                 ctx.beginPath();
                 ctx.moveTo(ep.x + 86, ep.y + 8);
-                ctx.lineTo(ep.x + 86 + trailLen, ep.y - 12);
-                ctx.lineTo(ep.x + 86 + trailLen, ep.y + 42);
+                ctx.lineTo(ep.x + 86 + trailLen, ep.y - 16);
+                ctx.lineTo(ep.x + 86 + trailLen, ep.y + 46);
                 ctx.lineTo(ep.x + 86, ep.y + 24);
                 ctx.closePath();
                 ctx.fill();
+
+                // Billowing wispy contrail puffs dissipating downstream
+                if (!REDUCED_MOTION) {
+                    for (let p = 0; p < 5; p++) {
+                        const phase = ((timeSec * 0.75 + p * 0.2 + ei * 0.13) % 1);
+                        const px = ep.x + 104 + phase * 320;
+                        const py = ep.y + 16 + Math.sin(timeSec * 2 + p + ei) * (4 + phase * 10);
+                        const pr = 9 + phase * 22;
+                        ctx.fillStyle = pal.contrail.replace(/[\d.]+\)$/, `${(1 - phase) * 0.26})`);
+                        ctx.beginPath(); ctx.ellipse(px, py, pr * 1.6, pr * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+                    }
+                    // Subtle exhaust heat ripple shimmer
+                    const heat = 0.16 + 0.08 * Math.sin(timeSec * 14 + ei);
+                    ctx.fillStyle = opts.skyMood === 'sunset' ? `rgba(255,212,162,${heat})` : `rgba(220,240,255,${heat})`;
+                    ctx.beginPath(); ctx.ellipse(ep.x + 114, ep.y + 16, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+                }
             });
 
             // Subtle cloud drop-shadow
@@ -294,13 +436,20 @@
                     ctx.beginPath(); ctx.moveTo(fx1 - 22, fy1); ctx.lineTo(fx1 + 26, fy1); ctx.stroke();
                 }
 
-                // Wingtip Navigation Strobe (Red Left/Top, Green Right/Bottom)
-                const flash = Math.sin(timeSec * 5.2) > 0.78;
-                ctx.fillStyle = isTop ? '#ff4d5a' : '#2ee899';
-                ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, flash ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
-                if (flash) {
-                    ctx.fillStyle = isTop ? 'rgba(255,77,90,0.3)' : 'rgba(46,232,153,0.3)';
-                    ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, 18, 0, Math.PI * 2); ctx.fill();
+                // Wingtip Navigation Lights + realistic double-flash white strobe!
+                const strobePhase = timeSec % 1.6;
+                const doubleFlash = (strobePhase < 0.08) || (strobePhase > 0.16 && strobePhase < 0.24);
+                const navColor = isTop ? '#ff4d5a' : '#2ee899';
+                const navGlow = isTop ? 'rgba(255,77,90,0.34)' : 'rgba(46,232,153,0.34)';
+                ctx.fillStyle = navGlow;
+                ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = navColor;
+                ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, 4.2, 0, Math.PI * 2); ctx.fill();
+                if (doubleFlash) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                    ctx.beginPath(); ctx.arc(wingX + sweep + 84, tipY + dir * 2, 24, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath(); ctx.arc(wingX + sweep + 84, tipY + dir * 2, 5.5, 0, Math.PI * 2); ctx.fill();
                 }
             };
             drawWing(true);
@@ -358,7 +507,7 @@
             ctx.fill();
             ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(20, 42, 70, 0.5)'; ctx.stroke();
 
-            // Cockpit panoramic windshield + reflective glare
+            // Cockpit panoramic windshield + sweeping specular reflection glint
             ctx.fillStyle = '#0f2238';
             ctx.beginPath();
             ctx.moveTo(ox + 96, oy + fuseH * 0.5 - 35);
@@ -366,8 +515,10 @@
             ctx.lineTo(ox + 130, oy + fuseH * 0.5 + 26);
             ctx.quadraticCurveTo(ox + 110, oy + fuseH * 0.5, ox + 130, oy + fuseH * 0.5 - 26);
             ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = 'rgba(157, 209, 252, 0.6)'; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.moveTo(ox + 84, oy + fuseH * 0.5 - 22); ctx.lineTo(ox + 116, oy + fuseH * 0.5 - 8); ctx.stroke();
+            const glintShift = REDUCED_MOTION ? 0 : Math.sin(timeSec * 0.9) * 14;
+            ctx.strokeStyle = opts.skyMood === 'sunset' ? 'rgba(255,214,166,0.78)' : 'rgba(182,224,255,0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(ox + 84, oy + fuseH * 0.5 - 22 + glintShift * 0.4); ctx.lineTo(ox + 116, oy + fuseH * 0.5 - 6 + glintShift * 0.4); ctx.stroke();
 
             // Nose livery accent + Aircraft code badge near cockpit
             ctx.fillStyle = '#1c5da0';
@@ -398,10 +549,14 @@
                 ctx.beginPath(); ctx.roundRect(ox + wx, oy + fuseH - 8.5, winW, 5, 2.5); ctx.fill();
             }
 
-            // Red anti-collision belly/top beacon pulse
-            if (Math.sin(timeSec * 3.2) > 0.85) {
-                ctx.fillStyle = 'rgba(255, 70, 70, 0.9)';
-                ctx.beginPath(); ctx.arc(ox + layoutMeta.zones.business.center, oy + 8, 5, 0, Math.PI * 2); ctx.fill();
+            // Red anti-collision belly/top beacon pulse with soft bloom halo
+            const beaconOn = (timeSec % 1.4) < 0.14;
+            if (beaconOn) {
+                const bx = ox + layoutMeta.zones.business.center, by = oy + 8;
+                ctx.fillStyle = 'rgba(255, 68, 68, 0.35)';
+                ctx.beginPath(); ctx.arc(bx, by, 18, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ff5252';
+                ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
             }
         }
 
@@ -527,10 +682,12 @@
             cameraX += (targetCameraX - cameraX) * 0.09;
             ctx.save(); ctx.scale(dpr, dpr);
             drawSkyBackdrop(ctx, width, height, cameraX, timeSec, opts.skyMood);
-            const bob = opts.autoCruise ? Math.sin(timeSec * 1.1) * 3.5 : 0;
+            const bob = (opts.autoCruise && !REDUCED_MOTION) ? Math.sin(timeSec * 1.05) * 3.2 + Math.sin(timeSec * 2.15) * 1.1 : 0;
+            const roll = (opts.autoCruise && !REDUCED_MOTION) ? Math.sin(timeSec * 0.55) * 0.008 : 0;
             lastBob = bob;
             ctx.save();
             ctx.translate(width * 0.5, height * 0.5 + bob);
+            ctx.rotate(roll);
             ctx.scale(viewScale, viewScale);
             const ox = -cameraX;
             const oy = -layoutMeta.fuseH * 0.5;
@@ -618,49 +775,141 @@
     // ------------------------------------------------------------------------
     function drawSkyWindow(ctx, x, y, w, h, r, timeSec, mood, showWing) {
         const pal = SKY_PALETTES[mood] || SKY_PALETTES.day;
+        const t = REDUCED_MOTION ? 0 : timeSec;
         ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
         const sky = ctx.createLinearGradient(0, y, 0, y + h);
         sky.addColorStop(0, pal.winTop); sky.addColorStop(0.55, pal.winMid); sky.addColorStop(0.84, pal.winHorizon); sky.addColorStop(1, pal.winGround);
         ctx.fillStyle = sky; ctx.fillRect(x, y, w, h);
 
         if (pal.stars) {
-            ctx.fillStyle = 'rgba(240,248,255,0.85)';
-            for (let i = 0; i < 30; i++) ctx.fillRect(x + ((i * 73) % w), y + ((i * 39) % (h * 0.6)), 2, 2);
+            SKY.stars.slice(0, 48).forEach(s => {
+                const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.spd + s.phase));
+                ctx.fillStyle = `${s.color}${tw * 0.9})`;
+                ctx.beginPath(); ctx.arc(x + s.x * w, y + s.y * (h * 0.62), s.r * 0.9, 0, Math.PI * 2); ctx.fill();
+            });
+            // Crescent moon outside the window
+            const mx = x + w * 0.72, my = y + h * 0.25;
+            const mh = ctx.createRadialGradient(mx, my, 4, mx, my, Math.max(w, h) * 0.28);
+            mh.addColorStop(0, 'rgba(220,238,255,0.42)'); mh.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = mh; ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = '#eef5ff';
+            ctx.beginPath(); ctx.arc(mx, my, Math.min(w, h) * 0.065, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = pal.winTop;
+            ctx.beginPath(); ctx.arc(mx + Math.min(w, h) * 0.028, my - Math.min(w, h) * 0.015, Math.min(w, h) * 0.058, 0, Math.PI * 2); ctx.fill();
         } else {
-            const sg = ctx.createRadialGradient(x + w * 0.65, y + h * 0.56, 8, x + w * 0.65, y + h * 0.56, w * 0.36);
-            sg.addColorStop(0, 'rgba(255,250,224,0.95)'); sg.addColorStop(0.28, 'rgba(255,220,160,0.45)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+            const sx = x + w * (mood === 'sunset' ? 0.68 : 0.66);
+            const sy = y + h * (mood === 'sunset' ? 0.64 : 0.42);
+            const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, w * 0.48);
+            sg.addColorStop(0, mood === 'sunset' ? 'rgba(255,232,168,0.98)' : 'rgba(255,252,232,0.96)');
+            sg.addColorStop(0.22, mood === 'sunset' ? 'rgba(255,176,112,0.58)' : 'rgba(255,236,192,0.45)');
+            sg.addColorStop(1, 'rgba(255,255,255,0)');
             ctx.fillStyle = sg; ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = mood === 'sunset' ? '#ffe7b3' : '#fffdf0';
+            ctx.beginPath(); ctx.arc(sx, sy, Math.min(w, h) * (mood === 'sunset' ? 0.085 : 0.06), 0, Math.PI * 2); ctx.fill();
         }
 
-        // Cloud sea scrolling past window
-        const shift = (timeSec * 22) % 120;
-        ctx.fillStyle = pal.ridge1;
-        ctx.beginPath(); ctx.moveTo(x - 40, y + h);
-        for (let cx = -40; cx <= w + 60; cx += 52) {
-            ctx.quadraticCurveTo(x + cx + 24 - shift * 0.5, y + h * 0.68 + Math.sin(cx * 0.04) * 14, x + cx + 52 - shift * 0.5, y + h * 0.78);
+        // Far cirrus streaks scrolling gently past the window
+        ctx.fillStyle = pal.cirrus;
+        for (let i = 0; i < 4; i++) {
+            const cx = x + (((i * w * 0.34 - t * 14) % (w + 160)) + (w + 160)) % (w + 160) - 80;
+            const cy = y + h * (0.24 + i * 0.11);
+            ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.22, 6 + (i % 2) * 3, -0.05, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.lineTo(x + w + 40, y + h); ctx.closePath(); ctx.fill();
 
-        ctx.fillStyle = pal.ridge2;
-        ctx.beginPath(); ctx.moveTo(x - 40, y + h);
-        for (let cx = -40; cx <= w + 60; cx += 62) {
-            ctx.quadraticCurveTo(x + cx + 30 - shift, y + h * 0.79 + Math.cos(cx * 0.03) * 12, x + cx + 62 - shift, y + h * 0.87);
-        }
-        ctx.lineTo(x + w + 40, y + h); ctx.closePath(); ctx.fill();
-
-        // Swept silver airplane wing & wingtip strobe outside!
-        if (showWing) {
-            ctx.fillStyle = mood === 'night' ? '#4f647d' : '#eef4fa';
-            ctx.beginPath();
-            ctx.moveTo(x + w * 0.42, y + h * 0.88); ctx.lineTo(x + w * 1.02, y + h * 0.78);
-            ctx.lineTo(x + w * 1.02, y + h * 0.85); ctx.lineTo(x + w * 0.34, y + h * 0.96);
-            ctx.closePath(); ctx.fill();
-            // Red nav beacon on wingtip
-            if (Math.sin(timeSec * 4) > 0.4) {
-                ctx.fillStyle = '#ff5260'; ctx.beginPath(); ctx.arc(x + w * 0.96, y + h * 0.8, 5, 0, Math.PI * 2); ctx.fill();
+        // Volumetric cloud sea scrolling past window (top highlight + shaded base!)
+        const drawCloudSea = (yFrac, step, amp, driftRate, topCol, botCol) => {
+            const shift = (t * driftRate) % (step * 2);
+            ctx.fillStyle = botCol;
+            ctx.beginPath(); ctx.moveTo(x - step, y + h);
+            for (let cx = -step; cx <= w + step * 2; cx += step) {
+                const px = x + cx - shift;
+                ctx.quadraticCurveTo(px + step * 0.5, y + h * (yFrac + 0.03) + Math.sin(cx * 0.032) * amp, px + step, y + h * (yFrac + 0.09));
             }
+            ctx.lineTo(x + w + step * 2, y + h); ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = topCol;
+            ctx.beginPath(); ctx.moveTo(x - step, y + h);
+            for (let cx = -step; cx <= w + step * 2; cx += step) {
+                const px = x + cx - shift;
+                ctx.quadraticCurveTo(px + step * 0.5, y + h * yFrac + Math.sin(cx * 0.032) * amp - 4, px + step, y + h * (yFrac + 0.08));
+            }
+            ctx.lineTo(x + w + step * 2, y + h); ctx.closePath(); ctx.fill();
+        };
+        drawCloudSea(0.66, 56, 15, 13, pal.ridge1, pal.ridge1Shadow);
+        drawCloudSea(0.79, 68, 13, 28, pal.ridge2, pal.ridge2Shadow);
+
+        // Swept airplane wing with subtle flex & wingtip strobe outside!
+        if (showWing) {
+            const flex = REDUCED_MOTION ? 0 : Math.sin(t * 2.1) * 2.5;
+            const wg = ctx.createLinearGradient(x + w * 0.35, y + h * 0.80, x + w, y + h * 0.96);
+            wg.addColorStop(0, pal.wingTint); wg.addColorStop(1, pal.wingEdge);
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.moveTo(x + w * 0.40, y + h * 0.89);
+            ctx.lineTo(x + w * 1.02, y + h * 0.77 + flex);
+            ctx.lineTo(x + w * 1.02, y + h * 0.84 + flex);
+            ctx.lineTo(x + w * 0.32, y + h * 0.97);
+            ctx.closePath(); ctx.fill();
+            // Red nav beacon + white strobe flash on wingtip
+            const flash = (t % 1.5) < 0.14;
+            ctx.fillStyle = flash ? 'rgba(255,255,255,0.65)' : 'rgba(255,82,96,0.38)';
+            ctx.beginPath(); ctx.arc(x + w * 0.96, y + h * 0.79 + flex, flash ? 14 : 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = flash ? '#ffffff' : '#ff5260';
+            ctx.beginPath(); ctx.arc(x + w * 0.96, y + h * 0.79 + flex, 4.2, 0, Math.PI * 2); ctx.fill();
         }
+
+        // Subtle curved glass sheen inside window frame
+        const sheen = ctx.createLinearGradient(x, y, x + w * 0.7, y + h * 0.7);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+        sheen.addColorStop(0.35, 'rgba(255,255,255,0)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0.06)');
+        ctx.fillStyle = sheen; ctx.fillRect(x, y, w, h);
         ctx.restore();
+    }
+
+    function drawCabinLightShaftAndMotes(ctx, wx, wy, ww, wh, mood, t, w, h) {
+        const pal = SKY_PALETTES[mood] || SKY_PALETTES.day;
+        // Diagonal volumetric light shaft pouring from the window across the cabin!
+        ctx.save();
+        const beam = ctx.createLinearGradient(wx + ww * 0.4, wy + wh * 0.4, wx + ww * 1.4, h);
+        beam.addColorStop(0, pal.shaft);
+        beam.addColorStop(0.65, pal.shaft.replace(/[\d.]+\)$/, '0.06)'));
+        beam.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(wx + ww * 0.15, wy + wh * 0.1);
+        ctx.lineTo(wx + ww * 0.98, wy + wh * 0.1);
+        ctx.lineTo(Math.min(w, wx + ww * 1.9), h);
+        ctx.lineTo(wx + ww * 0.1, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Floating dust motes gently shimmering in the light beam
+        const time = REDUCED_MOTION ? 0 : t;
+        SKY.motes.forEach(m => {
+            const mx = (wx + ww * 0.1) + ((m.x + time * m.spd * 0.25) % 1) * (w * 0.72);
+            const my = wy + ((m.y + Math.sin(time * 0.7 + m.phase) * 0.04 + 1) % 1) * (h * 0.65);
+            const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * 1.8 + m.phase));
+            ctx.fillStyle = pal.mote.replace(/[\d.]+\)$/, `${a})`);
+            ctx.beginPath(); ctx.arc(mx, my, m.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+    }
+
+    function drawReadingLightCone(ctx, lx, ly, targetW, targetH, color) {
+        const cone = ctx.createLinearGradient(lx, ly, lx, ly + targetH);
+        cone.addColorStop(0, color);
+        cone.addColorStop(1, 'rgba(255,220,160,0)');
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(lx - 10, ly);
+        ctx.lineTo(lx + 10, ly);
+        ctx.lineTo(lx + targetW * 0.5, ly + targetH);
+        ctx.lineTo(lx - targetW * 0.5, ly + targetH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fff3d4';
+        ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
     }
 
     function createCabinPOVController(canvas) {
@@ -677,11 +926,20 @@
 
         function drawEconomyPOV(t, px, py) {
             const wall = ctx.createLinearGradient(0, 0, w, h);
-            wall.addColorStop(0, '#c2d3e6'); wall.addColorStop(0.5, '#e8f0f8'); wall.addColorStop(1, '#8ea6c2');
+            if (skyMood === 'night') {
+                wall.addColorStop(0, '#0a1628'); wall.addColorStop(0.5, '#122644'); wall.addColorStop(1, '#071120');
+            } else if (skyMood === 'sunset') {
+                wall.addColorStop(0, '#46304e'); wall.addColorStop(0.5, '#8c616a'); wall.addColorStop(1, '#3a2234');
+            } else {
+                wall.addColorStop(0, '#bdd4ea'); wall.addColorStop(0.5, '#ebf3fb'); wall.addColorStop(1, '#8ba9c9');
+            }
             ctx.fillStyle = wall; ctx.fillRect(0, 0, w, h);
-            // Boeing Sky Interior blue LED ceiling cove!
+
+            // Boeing Sky Interior LED ceiling cove synced to sky mood!
             const cove = ctx.createLinearGradient(0, 0, 0, h * 0.28);
-            cove.addColorStop(0, '#124a8a'); cove.addColorStop(0.65, '#4b9be4'); cove.addColorStop(1, '#dcebfa');
+            if (skyMood === 'night') { cove.addColorStop(0, '#071a38'); cove.addColorStop(0.65, '#1a4278'); cove.addColorStop(1, '#26538f'); }
+            else if (skyMood === 'sunset') { cove.addColorStop(0, '#3e2354'); cove.addColorStop(0.65, '#c46c62'); cove.addColorStop(1, '#f4b68c'); }
+            else { cove.addColorStop(0, '#104c8f'); cove.addColorStop(0.65, '#4da0eb'); cove.addColorStop(1, '#e1f0fc'); }
             ctx.fillStyle = cove;
             ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0);
             ctx.lineTo(w, h * 0.2 + py * 0.3); ctx.quadraticCurveTo(w * 0.5, h * 0.28 + py * 0.4, 0, h * 0.2 + py * 0.3); ctx.closePath(); ctx.fill();
@@ -689,7 +947,17 @@
             const compact = w < 640;
             const wx = (compact ? w * 0.14 : w * 0.42) + px * 0.5, wy = h * 0.22 + py * 0.4, ww = compact ? w * 0.72 : w * 0.46, wh = compact ? h * 0.36 : h * 0.48;
             drawSkyWindow(ctx, wx, wy, ww, wh, 54, t, skyMood, true);
-            ctx.lineWidth = 14; ctx.strokeStyle = '#cbd8e6'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 54); ctx.stroke();
+            ctx.lineWidth = 14;
+            ctx.strokeStyle = skyMood === 'night' ? '#1d324f' : skyMood === 'sunset' ? '#b88580' : '#d2e0ee';
+            ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 54); ctx.stroke();
+
+            // Volumetric light shaft + floating motes from window into cabin
+            drawCabinLightShaftAndMotes(ctx, wx, wy, ww, wh, skyMood, t, w, h);
+
+            // Overhead warm personal reading light in night mode
+            if (skyMood === 'night') {
+                drawReadingLightCone(ctx, w * (compact ? 0.32 : 0.2), h * 0.18, 220, h * 0.6, 'rgba(255,224,166,0.22)');
+            }
 
             // Aviation seats receding in perspective
             const rows = compact
@@ -698,30 +966,51 @@
             rows.forEach(r => {
                 const bw = 136 * r.s, bh = 250 * r.s;
                 const sg = ctx.createLinearGradient(r.x, r.y, r.x + bw, r.y + bh);
-                sg.addColorStop(0, '#275182'); sg.addColorStop(1, '#132c4d');
+                if (skyMood === 'night') { sg.addColorStop(0, '#19355c'); sg.addColorStop(1, '#0b192e'); }
+                else if (skyMood === 'sunset') { sg.addColorStop(0, '#3e4268'); sg.addColorStop(1, '#1d213d'); }
+                else { sg.addColorStop(0, '#2a5a91'); sg.addColorStop(1, '#153257'); }
                 ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(r.x, r.y, bw, bh, 18 * r.s); ctx.fill();
-                ctx.fillStyle = '#f8f5ef'; ctx.beginPath(); ctx.roundRect(r.x + 12 * r.s, r.y - 6 * r.s, bw - 24 * r.s, 72 * r.s, 10 * r.s); ctx.fill();
+                ctx.fillStyle = skyMood === 'night' ? '#9bb0c9' : skyMood === 'sunset' ? '#f6d6c4' : '#faf6f0';
+                ctx.beginPath(); ctx.roundRect(r.x + 12 * r.s, r.y - 6 * r.s, bw - 24 * r.s, 72 * r.s, 10 * r.s); ctx.fill();
             });
         }
 
         function drawBusinessPOV(t, px, py) {
             const wood = ctx.createLinearGradient(0, 0, 0, h);
-            wood.addColorStop(0, '#102136'); wood.addColorStop(0.32, '#1f364d'); wood.addColorStop(0.75, '#152230'); wood.addColorStop(1, '#09111c');
+            if (skyMood === 'night') {
+                wood.addColorStop(0, '#040b16'); wood.addColorStop(0.35, '#0c1c30'); wood.addColorStop(0.75, '#091524'); wood.addColorStop(1, '#030811');
+            } else if (skyMood === 'sunset') {
+                wood.addColorStop(0, '#241836'); wood.addColorStop(0.35, '#4c2c44'); wood.addColorStop(0.75, '#331d2d'); wood.addColorStop(1, '#140c18');
+            } else {
+                wood.addColorStop(0, '#18375a'); wood.addColorStop(0.35, '#2b5073'); wood.addColorStop(0.75, '#1d3247'); wood.addColorStop(1, '#0e1b2b');
+            }
             ctx.fillStyle = wood; ctx.fillRect(0, 0, w, h);
 
             for (let i = 0; i < 4; i++) {
                 const lx = w * (0.28 + i * 0.14) + px * (0.25 + i * 0.08), ly = h * 0.11 + i * 16 + py * 0.3, rad = 52 - i * 8;
-                const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly, rad * 2.4);
-                glow.addColorStop(0, 'rgba(255,244,214,0.92)'); glow.addColorStop(0.3, 'rgba(130,192,248,0.35)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(lx, ly, rad * 2.4, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#fff8e8'; ctx.beginPath(); ctx.ellipse(lx, ly, rad, rad * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+                const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly, rad * 2.6);
+                const gCol = skyMood === 'sunset' ? 'rgba(255,200,136,0.92)' : skyMood === 'night' ? 'rgba(255,222,162,0.72)' : 'rgba(255,248,228,0.94)';
+                const aCol = skyMood === 'sunset' ? 'rgba(232,126,102,0.34)' : skyMood === 'night' ? 'rgba(92,152,232,0.22)' : 'rgba(130,192,248,0.38)';
+                glow.addColorStop(0, gCol); glow.addColorStop(0.3, aCol); glow.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(lx, ly, rad * 2.6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = skyMood === 'night' ? '#ffecc2' : '#fff8e8';
+                ctx.beginPath(); ctx.ellipse(lx, ly, rad, rad * 0.3, 0, 0, Math.PI * 2); ctx.fill();
             }
 
             const compact = w < 640;
             const wx = (compact ? w * 0.08 : w * 0.04) + px * 0.4, wy = h * 0.23 + py * 0.4, ww = compact ? w * 0.84 : w * 0.46, wh = compact ? h * 0.36 : h * 0.5;
             drawSkyWindow(ctx, wx, wy, ww, wh, 32, t, skyMood, true);
-            ctx.lineWidth = 10; ctx.strokeStyle = '#c89d58'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 32); ctx.stroke();
-            ctx.fillStyle = '#12423c'; ctx.beginPath(); ctx.roundRect(wx - 28, wy - 8, 56, wh + 32, 12); ctx.fill(); ctx.beginPath(); ctx.roundRect(wx + ww - 24, wy - 8, 56, wh + 32, 12); ctx.fill();
+            ctx.lineWidth = 10; ctx.strokeStyle = skyMood === 'sunset' ? '#eab66e' : skyMood === 'night' ? '#8f7242' : '#d2a862';
+            ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 32); ctx.stroke();
+            ctx.fillStyle = skyMood === 'night' ? '#0b2624' : '#12423c';
+            ctx.beginPath(); ctx.roundRect(wx - 28, wy - 8, 56, wh + 32, 12); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(wx + ww - 24, wy - 8, 56, wh + 32, 12); ctx.fill();
+
+            drawCabinLightShaftAndMotes(ctx, wx, wy, ww, wh, skyMood, t, w, h);
+
+            if (skyMood === 'night') {
+                drawReadingLightCone(ctx, wx + ww + (compact ? -60 : 90), h * 0.16, 260, h * 0.65, 'rgba(255,220,152,0.20)');
+            }
 
             const chairs = compact
                 ? [{ x: w * 0.14 + px * 0.85, y: h * 0.59 + py * 0.7, s: 0.82 }, { x: w * 0.54 + px * 0.65, y: h * 0.57 + py * 0.55, s: 0.7 }]
@@ -729,37 +1018,61 @@
             chairs.forEach(c => {
                 const bw = 150 * c.s, bh = 250 * c.s;
                 const cg = ctx.createLinearGradient(c.x, c.y, c.x + bw, c.y + bh);
-                cg.addColorStop(0, '#2a7b6f'); cg.addColorStop(0.55, '#194f47'); cg.addColorStop(1, '#0f332e');
+                if (skyMood === 'night') { cg.addColorStop(0, '#1e5b52'); cg.addColorStop(0.55, '#0f3630'); cg.addColorStop(1, '#071c19'); }
+                else if (skyMood === 'sunset') { cg.addColorStop(0, '#368a7a'); cg.addColorStop(0.55, '#1d524a'); cg.addColorStop(1, '#0f2c28'); }
+                else { cg.addColorStop(0, '#2e887b'); cg.addColorStop(0.55, '#1b574e'); cg.addColorStop(1, '#103833'); }
                 ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(c.x, c.y, bw, bh, 20 * c.s); ctx.fill();
-                ctx.fillStyle = '#328f81'; ctx.beginPath(); ctx.roundRect(c.x + 16 * c.s, c.y - 24 * c.s, bw - 32 * c.s, 48 * c.s, 14 * c.s); ctx.fill();
-                ctx.strokeStyle = 'rgba(230,194,122,0.58)'; ctx.lineWidth = 2; ctx.strokeRect(c.x + 8 * c.s, c.y + 26 * c.s, bw - 16 * c.s, bh * 0.52);
+                ctx.fillStyle = skyMood === 'night' ? '#256c62' : '#359688';
+                ctx.beginPath(); ctx.roundRect(c.x + 16 * c.s, c.y - 24 * c.s, bw - 32 * c.s, 48 * c.s, 14 * c.s); ctx.fill();
+                ctx.strokeStyle = skyMood === 'sunset' ? 'rgba(255,212,140,0.72)' : 'rgba(230,194,122,0.58)';
+                ctx.lineWidth = 2; ctx.strokeRect(c.x + 8 * c.s, c.y + 26 * c.s, bw - 16 * c.s, bh * 0.52);
             });
         }
 
         function drawRoyalSuitePOV(t, px, py) {
             const wall = ctx.createLinearGradient(0, 0, w, h);
-            wall.addColorStop(0, '#3e1c0e'); wall.addColorStop(0.4, '#6e371c'); wall.addColorStop(0.75, '#4d2412'); wall.addColorStop(1, '#221007');
+            if (skyMood === 'night') {
+                wall.addColorStop(0, '#1b0d07'); wall.addColorStop(0.45, '#3b1c0e'); wall.addColorStop(0.78, '#261209'); wall.addColorStop(1, '#100703');
+            } else if (skyMood === 'sunset') {
+                wall.addColorStop(0, '#4f2014'); wall.addColorStop(0.4, '#8d4323'); wall.addColorStop(0.75, '#622b18'); wall.addColorStop(1, '#261008');
+            } else {
+                wall.addColorStop(0, '#4c2614'); wall.addColorStop(0.4, '#7d4426'); wall.addColorStop(0.75, '#592e18'); wall.addColorStop(1, '#2a150b');
+            }
             ctx.fillStyle = wall; ctx.fillRect(0, 0, w, h);
 
             [[w * 0.56, h * 0.36, 74], [w * 0.74, h * 0.42, 56], [w * 0.9, h * 0.36, 74]].forEach(([cx, cy, s]) => {
-                ctx.strokeStyle = 'rgba(235,198,126,0.82)'; ctx.lineWidth = 2.2;
+                ctx.strokeStyle = skyMood === 'sunset' ? 'rgba(255,216,144,0.9)' : skyMood === 'night' ? 'rgba(218,178,104,0.56)' : 'rgba(235,198,126,0.82)';
+                ctx.lineWidth = 2.2;
                 ctx.beginPath(); ctx.moveTo(cx + px * 0.55, cy + py * 0.45 - s); ctx.lineTo(cx + px * 0.55 + s, cy + py * 0.45);
                 ctx.lineTo(cx + px * 0.55, cy + py * 0.45 + s); ctx.lineTo(cx + px * 0.55 - s, cy + py * 0.45); ctx.closePath(); ctx.stroke();
             });
+
+            // Warm luxury brass sconce lamp glow (especially cozy in Sunset & Night!)
+            const scX = w * 0.64 + px * 0.45, scY = h * 0.34 + py * 0.4;
+            const sconce = ctx.createRadialGradient(scX, scY, 4, scX, scY, skyMood === 'night' ? 190 : 120);
+            sconce.addColorStop(0, skyMood === 'night' ? 'rgba(255,218,142,0.55)' : 'rgba(255,228,172,0.28)');
+            sconce.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = sconce; ctx.beginPath(); ctx.arc(scX, scY, 190, 0, Math.PI * 2); ctx.fill();
 
             const compact = w < 640;
             const wx = (compact ? w * 0.1 : w * 0.03) + px * 0.4, wy = h * 0.21 + py * 0.35, ww = compact ? w * 0.8 : w * 0.34, wh = compact ? h * 0.38 : h * 0.58;
             drawSkyWindow(ctx, wx, wy, ww, wh, 26, t, skyMood, false);
             ctx.lineWidth = 8; ctx.strokeStyle = '#d4aa60'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 26); ctx.stroke();
 
+            drawCabinLightShaftAndMotes(ctx, wx, wy, ww, wh, skyMood, t, w, h);
+
             const bx = (compact ? w * 0.08 : w * 0.25) + px * 0.8, by = (compact ? h * 0.65 : h * 0.61) + py * 0.7;
             const bwSuite = compact ? w * 0.84 : w * 0.56;
-            ctx.fillStyle = '#1f4f46'; ctx.beginPath(); ctx.roundRect(bx + 12, by - 42, bwSuite - 24, 88, 16); ctx.fill();
+            ctx.fillStyle = skyMood === 'night' ? '#13332d' : '#1f4f46';
+            ctx.beginPath(); ctx.roundRect(bx + 12, by - 42, bwSuite - 24, 88, 16); ctx.fill();
             ctx.strokeStyle = '#e6c27a'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.fillStyle = '#faf5ea'; ctx.beginPath(); ctx.roundRect(bx + 26, by + 2, bwSuite * 0.38, 60, 12); ctx.fill();
+            ctx.fillStyle = skyMood === 'night' ? '#c9bfae' : skyMood === 'sunset' ? '#ffeede' : '#faf5ea';
+            ctx.beginPath(); ctx.roundRect(bx + 26, by + 2, bwSuite * 0.38, 60, 12); ctx.fill();
             ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.52, by + 2, bwSuite * 0.38, 60, 12); ctx.fill();
-            ctx.fillStyle = '#ede2cd'; ctx.beginPath(); ctx.roundRect(bx, by + 54, bwSuite, h * 0.34, 20); ctx.fill();
-            ctx.fillStyle = '#1c5da0'; ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.28, by + 122, bwSuite * 0.44, 90, 12); ctx.fill();
+            ctx.fillStyle = skyMood === 'night' ? '#b3a38d' : skyMood === 'sunset' ? '#f2d9c2' : '#ede2cd';
+            ctx.beginPath(); ctx.roundRect(bx, by + 54, bwSuite, h * 0.34, 20); ctx.fill();
+            ctx.fillStyle = skyMood === 'night' ? '#143c68' : '#1c5da0';
+            ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.28, by + 122, bwSuite * 0.44, 90, 12); ctx.fill();
         }
 
         function render(now) {

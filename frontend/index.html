@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SkyBook — Aviation Sky Flight Booking &amp; Fleet Explorer</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -154,18 +154,20 @@
                 </a>
             `).join('');
 
+            const initialMood = window.SkyTheme ? SkyTheme.get() : 'day';
             const seats = SkyData.generateCabinSeats(flights.find(f => f.flight_name === 'AI901') || flights[0], 'a380');
             const heroExp = SkySpatial.createFuselageExplorer(document.getElementById('heroFuselageCanvas'), {
-                seats, selectedSeats: ['6A'], aircraftId: 'a380', skyMood: 'day', activeCabin: 'business', interactive: false, autoCruise: true
+                seats, selectedSeats: ['6A'], aircraftId: 'a380', skyMood: initialMood, activeCabin: 'business', interactive: false, autoCruise: true
             });
             document.querySelectorAll('.hero-cabin-dock .cabin-pill').forEach(btn => btn.addEventListener('click', () => {
                 document.querySelectorAll('.hero-cabin-dock .cabin-pill').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active'); heroExp.focusCabin(btn.dataset.cabin);
             }));
             document.querySelectorAll('.hero-cabin-dock .sky-pill').forEach(btn => btn.addEventListener('click', () => {
-                document.querySelectorAll('.hero-cabin-dock .sky-pill').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active'); heroExp.setSkyMood(btn.dataset.sky);
+                if (window.SkyTheme) SkyTheme.set(btn.dataset.sky);
+                else heroExp.setSkyMood(btn.dataset.sky);
             }));
+            if (window.SkyTheme) SkyTheme.onChange(mood => heroExp.setSkyMood(mood));
 
             SkySpatial.drawCabinPreviewCard(document.getElementById('cardEconomy'), 'economy');
             SkySpatial.drawCabinPreviewCard(document.getElementById('cardBusiness'), 'business');

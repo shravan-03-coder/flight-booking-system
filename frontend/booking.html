@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Spatial Cabin &amp; Seat Booking - SkyBook</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -243,14 +243,20 @@
 
         function setSkyMood(mood) {
             currentSky = mood;
-            document.querySelectorAll('[data-sky], [data-pov-sky]').forEach(b => {
-                b.classList.toggle('active', (b.dataset.sky || b.dataset.povSky) === mood);
-            });
+            if (window.SkyTheme) SkyTheme.set(mood);
             if (fuselageExplorer) fuselageExplorer.setSkyMood(mood);
             if (povController) povController.setSkyMood(mood);
         }
 
         window.addEventListener('load', () => {
+            currentSky = window.SkyTheme ? SkyTheme.get() : 'day';
+            if (window.SkyTheme) {
+                SkyTheme.onChange(mood => {
+                    currentSky = mood;
+                    if (fuselageExplorer) fuselageExplorer.setSkyMood(mood);
+                    if (povController) povController.setSkyMood(mood);
+                });
+            }
             const stored = JSON.parse(sessionStorage.getItem('bookingData') || 'null');
             const allFlights = SkyData.getAllFlights();
             activeFlight = (stored && allFlights.find(f => f.flight_name === stored.flightName)) || allFlights[0];

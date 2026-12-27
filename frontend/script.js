@@ -6,6 +6,40 @@
 const ADMIN_EMAIL = 'admin123@gmail.com';
 const ADMIN_PASS = 'admin123';
 
+/* Global Sky Mood Theme Sync (Day / Sunset / Night across ALL pages & backgrounds!) */
+const SKY_THEME_KEY = 'skybook_sky_mood';
+const VALID_SKY_MOODS = ['day', 'sunset', 'night'];
+const _skyListeners = [];
+
+function getSkyMood() {
+    try {
+        const saved = localStorage.getItem(SKY_THEME_KEY);
+        return VALID_SKY_MOODS.includes(saved) ? saved : 'day';
+    } catch (e) {
+        return 'day';
+    }
+}
+
+function setGlobalSkyMood(mood, persist = true) {
+    const next = VALID_SKY_MOODS.includes(mood) ? mood : 'day';
+    if (document.body) document.body.setAttribute('data-sky-theme', next);
+    if (persist) {
+        try { localStorage.setItem(SKY_THEME_KEY, next); } catch (e) {}
+    }
+    document.querySelectorAll('[data-sky], [data-pov-sky], [data-global-sky]').forEach(btn => {
+        const val = btn.dataset.sky || btn.dataset.povSky || btn.dataset.globalSky;
+        btn.classList.toggle('active', val === next);
+    });
+    _skyListeners.forEach(fn => { try { fn(next); } catch (e) {} });
+    return next;
+}
+
+window.SkyTheme = {
+    get: getSkyMood,
+    set: setGlobalSkyMood,
+    onChange(fn) { if (typeof fn === 'function') _skyListeners.push(fn); }
+};
+
 const citiesList = [
     'Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune',
     'Ahmedabad', 'Jaipur', 'Lucknow', 'Kochi', 'Chandigarh', 'Guwahati',
@@ -52,6 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupCityAutocomplete('heroDest', 'heroDestDropdown');
 
     ensureDemoAccounts();
+    setGlobalSkyMood(getSkyMood(), false);
     syncMobileMenu();
     updateUserDisplay();
     applyRoleVisibility();
@@ -93,8 +128,22 @@ function syncMobileMenu() {
     const authHtml = cur
         ? `<button type="button" class="mobile-link mobile-logout" onclick="handleLogout()">Logout</button>`
         : `<a href="login.html" class="mobile-link mobile-login">Login / Register</a>`;
+    const activeMood = getSkyMood();
+    const skyRowHtml = `
+        <div class="mobile-sky-row">
+            <span>Sky Vibe</span>
+            <div class="sky-switcher-pills">
+                <button type="button" class="sky-pill${activeMood === 'day' ? ' active' : ''}" data-global-sky="day">Day</button>
+                <button type="button" class="sky-pill${activeMood === 'sunset' ? ' active' : ''}" data-global-sky="sunset">Sunset</button>
+                <button type="button" class="sky-pill${activeMood === 'night' ? ' active' : ''}" data-global-sky="night">Night</button>
+            </div>
+        </div>
+    `;
 
-    mobileMenu.innerHTML = userHtml + navHtml + authHtml;
+    mobileMenu.innerHTML = userHtml + navHtml + skyRowHtml + authHtml;
+    mobileMenu.querySelectorAll('[data-global-sky]').forEach(btn => {
+        btn.addEventListener('click', () => setGlobalSkyMood(btn.dataset.globalSky));
+    });
     mobileMenu.querySelectorAll('a.mobile-link').forEach(a => {
         a.addEventListener('click', () => {
             mobileMenu.classList.remove('active');
