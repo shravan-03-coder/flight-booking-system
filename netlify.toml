@@ -1,0 +1,4 @@
+[build]
+  base = "frontend"
+  command = 'rm -rf dist && mkdir -p dist && find . -mindepth 1 -maxdepth 1 ! -name dist -exec cp -r {} dist/ \;'
+  publish = "dist"

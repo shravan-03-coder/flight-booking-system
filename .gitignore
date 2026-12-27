@@ -9,6 +9,9 @@ __pycache__/
 .env
 .env.local
 
+# Build output
+frontend/dist/
+
 # IDE / OS
 .vscode/
 .DS_Store
