@@ -1,5 +1,9 @@
 # SkyBook Skyline — Spatial Flight Booking & Aviation Data Science Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-skybook03.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://skybook03.netlify.app/)
+
+> **Live Demo:** [SkyBook — Aviation Sky Flight Booking & Fleet Explorer](https://skybook03.netlify.app/)
+
 A full-stack **spatial flight booking web application** built with **HTML5 Canvas, CSS3, JavaScript, Python Flask, and MySQL** — featuring an interactive **top-down cutaway aircraft explorer**, **first-person cabin window POV**, **4 real commercial aircraft models**, **live sky mood themes**, and an **Admin-protected Revenue & Aviation Data Science Lab**.
 
 ---
