@@ -391,49 +391,92 @@
                 }
             });
 
-            // Subtle cloud drop-shadow
-            ctx.fillStyle = pal.shadow;
+            // Dynamic sun-angle cloud drop-shadow (shifts realistically by Day / Sunset / Night!)
+            const shOffX = opts.skyMood === 'sunset' ? -38 : opts.skyMood === 'night' ? 14 : 6;
+            const shOffY = opts.skyMood === 'sunset' ? 58 : opts.skyMood === 'night' ? 46 : 40;
+            const shGrad = ctx.createRadialGradient(
+                ox + fuseEnd * 0.52 + shOffX, oy + fuseH * 0.5 + shOffY, fuseH * 0.15,
+                ox + fuseEnd * 0.52 + shOffX, oy + fuseH * 0.5 + shOffY, fuseEnd * 0.52
+            );
+            shGrad.addColorStop(0, pal.shadow);
+            shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = shGrad;
             ctx.beginPath();
-            ctx.ellipse(ox + fuseEnd * 0.54, oy + fuseH * 0.65 + 42, fuseEnd * 0.48, fuseH * 0.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(ox + fuseEnd * 0.52 + shOffX, oy + fuseH * 0.5 + shOffY, fuseEnd * 0.52, fuseH * 0.72, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Aerodynamic Swept Wings (Metallic gradient + flap lines + winglets)
+            // Aerodynamic 3D Swept Wings (Camber shading + chrome slats + flap-track pods + winglets)
             const drawWing = (isTop) => {
                 const dir = isTop ? -1 : 1;
                 const rootY = isTop ? oy + 14 : oy + fuseH - 14;
                 const tipY = rootY + dir * span;
-                const wg = ctx.createLinearGradient(0, rootY, 0, tipY);
-                wg.addColorStop(0, '#cfd9e6');
-                wg.addColorStop(0.5, '#f4f8fc');
-                wg.addColorStop(1, '#b8c8da');
+
+                // Soft wing underside cast shadow on clouds
+                ctx.fillStyle = pal.shadow.replace(/[\d.]+\)$/, '0.16)');
+                ctx.beginPath();
+                ctx.moveTo(wingX - 30 + shOffX, rootY + shOffY * 0.85);
+                ctx.lineTo(wingX + sweep + 10 + shOffX, tipY + shOffY * 0.85);
+                ctx.lineTo(wingX + sweep + 95 + shOffX, tipY + shOffY * 0.85);
+                ctx.lineTo(wingX + 215 + shOffX, rootY + shOffY * 0.85);
+                ctx.closePath(); ctx.fill();
+
+                // Main airfoil surface with 3D camber gradient
+                const wg = ctx.createLinearGradient(wingX - 20, rootY, wingX + 210, rootY + dir * span * 0.25);
+                if (opts.skyMood === 'night') {
+                    wg.addColorStop(0, '#51657e'); wg.addColorStop(0.28, '#93a9c4'); wg.addColorStop(0.7, '#647991'); wg.addColorStop(1, '#394b61');
+                } else if (opts.skyMood === 'sunset') {
+                    wg.addColorStop(0, '#c8b4be'); wg.addColorStop(0.28, '#fff0e0'); wg.addColorStop(0.68, '#d9b5b2'); wg.addColorStop(1, '#8c6d7a');
+                } else {
+                    wg.addColorStop(0, '#d2dfee'); wg.addColorStop(0.24, '#ffffff'); wg.addColorStop(0.66, '#e3edf8'); wg.addColorStop(1, '#aec2d8');
+                }
                 ctx.fillStyle = wg;
-                ctx.strokeStyle = 'rgba(28, 52, 82, 0.42)';
+                ctx.strokeStyle = 'rgba(20, 42, 70, 0.48)';
                 ctx.lineWidth = 1.6;
                 ctx.beginPath();
-                ctx.moveTo(wingX - 40, rootY);
+                ctx.moveTo(wingX - 42, rootY);
                 ctx.lineTo(wingX + sweep, tipY);
                 ctx.lineTo(wingX + sweep + 88, tipY);
-                ctx.lineTo(wingX + 205, rootY);
+                ctx.lineTo(wingX + 206, rootY);
                 ctx.closePath();
                 ctx.fill(); ctx.stroke();
 
-                // Blue/gold winglet tip
-                ctx.fillStyle = '#1c5da0';
+                // Polished chrome leading-edge de-icing slat highlight
+                ctx.strokeStyle = opts.skyMood === 'sunset' ? 'rgba(255,226,184,0.9)' : 'rgba(255,255,255,0.92)';
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.moveTo(wingX - 38, rootY + dir * 2);
+                ctx.lineTo(wingX + sweep + 2, tipY - dir * 1);
+                ctx.stroke();
+
+                // Teardrop flap-track fairing pods underneath real airliner wings!
+                [0.24, 0.46, 0.68].forEach(f => {
+                    const ptx = wingX + 185 + (sweep + 62 - 185) * f;
+                    const pty = rootY + dir * (span * f);
+                    ctx.fillStyle = '#9db1c7';
+                    ctx.beginPath(); ctx.ellipse(ptx, pty, 18, 4.2, dir * 0.04, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                    ctx.beginPath(); ctx.ellipse(ptx - 4, pty - 1, 9, 1.5, dir * 0.04, 0, Math.PI * 2); ctx.fill();
+                });
+
+                // 3D beveled upturned sharklet / winglet tip
+                const wlg = ctx.createLinearGradient(wingX + sweep + 6, tipY, wingX + sweep + 96, tipY + dir * 12);
+                wlg.addColorStop(0, '#0f3c70'); wlg.addColorStop(0.55, '#2b7cc8'); wlg.addColorStop(1, '#e6c27a');
+                ctx.fillStyle = wlg;
                 ctx.beginPath();
                 ctx.moveTo(wingX + sweep + 6, tipY);
                 ctx.lineTo(wingX + sweep + 88, tipY);
-                ctx.lineTo(wingX + sweep + 96, tipY + dir * 10);
-                ctx.lineTo(wingX + sweep + 26, tipY + dir * 10);
+                ctx.lineTo(wingX + sweep + 98, tipY + dir * 12);
+                ctx.lineTo(wingX + sweep + 26, tipY + dir * 12);
                 ctx.closePath();
                 ctx.fill();
 
-                // Flap & aileron panel lines
-                ctx.strokeStyle = 'rgba(40, 68, 100, 0.25)';
+                // Flap & aileron panel seams
+                ctx.strokeStyle = 'rgba(30, 56, 86, 0.28)';
                 ctx.lineWidth = 1;
-                for (let f = 0.25; f <= 0.78; f += 0.22) {
-                    const fx1 = wingX + 160 + (sweep + 55 - 160) * f;
+                for (let f = 0.22; f <= 0.80; f += 0.19) {
+                    const fx1 = wingX + 158 + (sweep + 54 - 158) * f;
                     const fy1 = rootY + dir * (span * f);
-                    ctx.beginPath(); ctx.moveTo(fx1 - 22, fy1); ctx.lineTo(fx1 + 26, fy1); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(fx1 - 24, fy1); ctx.lineTo(fx1 + 26, fy1); ctx.stroke();
                 }
 
                 // Wingtip Navigation Lights + realistic double-flash white strobe!
@@ -442,12 +485,12 @@
                 const navColor = isTop ? '#ff4d5a' : '#2ee899';
                 const navGlow = isTop ? 'rgba(255,77,90,0.34)' : 'rgba(46,232,153,0.34)';
                 ctx.fillStyle = navGlow;
-                ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, 16, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = navColor;
-                ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, 4.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(wingX + sweep + 78, tipY, 4.4, 0, Math.PI * 2); ctx.fill();
                 if (doubleFlash) {
-                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
-                    ctx.beginPath(); ctx.arc(wingX + sweep + 84, tipY + dir * 2, 24, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(255,255,255,0.48)';
+                    ctx.beginPath(); ctx.arc(wingX + sweep + 84, tipY + dir * 2, 26, 0, Math.PI * 2); ctx.fill();
                     ctx.fillStyle = '#ffffff';
                     ctx.beginPath(); ctx.arc(wingX + sweep + 84, tipY + dir * 2, 5.5, 0, Math.PI * 2); ctx.fill();
                 }
@@ -455,23 +498,41 @@
             drawWing(true);
             drawWing(false);
 
-            // Turbofan Engines (2 for narrow/787, 4 for A380!)
-            enginePositions.forEach(ep => {
-                ctx.fillStyle = '#e8eff7';
-                ctx.strokeStyle = 'rgba(28, 52, 82, 0.48)';
+            // 3D Turbofan Engines with chrome intake lip & spinning fan blades!
+            enginePositions.forEach((ep, ei) => {
+                // Soft nacelle pylon shadow on wing
+                ctx.fillStyle = 'rgba(10, 24, 44, 0.28)';
+                ctx.beginPath(); ctx.roundRect(ep.x + 12, ep.y + 7, 88, 30, 14); ctx.fill();
+
+                // 3D cylindrical nacelle body
+                const ng = ctx.createLinearGradient(0, ep.y, 0, ep.y + 32);
+                ng.addColorStop(0, '#c8d6e6'); ng.addColorStop(0.28, '#ffffff'); ng.addColorStop(0.75, '#cad6e4'); ng.addColorStop(1, '#7e93ad');
+                ctx.fillStyle = ng;
+                ctx.strokeStyle = 'rgba(22, 44, 72, 0.5)';
                 ctx.lineWidth = 1.4;
-                ctx.beginPath(); ctx.roundRect(ep.x, ep.y, 90, 32, 14); ctx.fill(); ctx.stroke();
-                // Dark fan intake + spinning spinner glint
-                ctx.fillStyle = '#182433';
-                ctx.beginPath(); ctx.roundRect(ep.x - 4, ep.y + 4, 10, 24, 4); ctx.fill();
-                // Sky-blue livery stripe + chrome cowl ring
-                ctx.fillStyle = '#2b7cc8';
-                ctx.fillRect(ep.x + 18, ep.y + 13, 52, 6);
-                ctx.fillStyle = '#e6c27a';
-                ctx.fillRect(ep.x + 18, ep.y + 19, 52, 2);
-                // Exhaust cone
-                ctx.fillStyle = '#475569';
-                ctx.beginPath(); ctx.moveTo(ep.x + 90, ep.y + 9); ctx.lineTo(ep.x + 104, ep.y + 16); ctx.lineTo(ep.x + 90, ep.y + 23); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(ep.x, ep.y, 92, 32, 14); ctx.fill(); ctx.stroke();
+
+                // Chrome intake lip + spinning turbofan blades inside
+                ctx.fillStyle = '#dbe6f2';
+                ctx.beginPath(); ctx.roundRect(ep.x - 5, ep.y + 2, 13, 28, 6); ctx.fill();
+                ctx.fillStyle = '#121c28';
+                ctx.beginPath(); ctx.roundRect(ep.x - 2, ep.y + 4, 8, 24, 4); ctx.fill();
+                // Spinning fan blade glint
+                const spinShift = REDUCED_MOTION ? 0 : (timeSec * 42 + ei * 3) % 8;
+                ctx.fillStyle = 'rgba(182, 214, 248, 0.65)';
+                ctx.fillRect(ep.x, ep.y + 6 + spinShift * 0.5, 4, 3);
+                ctx.fillRect(ep.x, ep.y + 18 + (8 - spinShift) * 0.5, 4, 3);
+
+                // Sky-blue + gold livery stripe
+                ctx.fillStyle = '#1c5da0'; ctx.fillRect(ep.x + 20, ep.y + 12, 50, 6);
+                ctx.fillStyle = '#e6c27a'; ctx.fillRect(ep.x + 20, ep.y + 18, 50, 2.2);
+
+                // Exhaust nozzle + subtle warm turbine core glow (vivid in Sunset/Night!)
+                const exG = ctx.createLinearGradient(ep.x + 92, ep.y + 16, ep.x + 112, ep.y + 16);
+                exG.addColorStop(0, opts.skyMood === 'day' ? '#475569' : '#6c493e');
+                exG.addColorStop(1, opts.skyMood === 'day' ? '#94a3b8' : 'rgba(255,156,88,0.55)');
+                ctx.fillStyle = exG;
+                ctx.beginPath(); ctx.moveTo(ep.x + 92, ep.y + 8); ctx.lineTo(ep.x + 109, ep.y + 16); ctx.lineTo(ep.x + 92, ep.y + 24); ctx.closePath(); ctx.fill();
             });
 
             // Tail Horizontal Stabilizers
@@ -487,13 +548,15 @@
                 ctx.closePath(); ctx.fill(); ctx.stroke();
             });
 
-            // Main Fuselage Body (brushed pearlescent aviation white/aluminum!)
+            // Main Fuselage Body (brushed 3D cylindrical pearlescent aluminum + horizon specular!)
             const shell = ctx.createLinearGradient(0, oy, 0, oy + fuseH);
-            shell.addColorStop(0, '#eef4fb');
-            shell.addColorStop(0.14, '#c7d5e6');
-            shell.addColorStop(0.45, '#ffffff');
-            shell.addColorStop(0.84, '#c4d2e3');
-            shell.addColorStop(1, '#8ea2ba');
+            if (opts.skyMood === 'sunset') {
+                shell.addColorStop(0, '#ffd8bc'); shell.addColorStop(0.14, '#c8b2bc'); shell.addColorStop(0.45, '#fff4ea'); shell.addColorStop(0.84, '#b89ba8'); shell.addColorStop(1, '#5e4c62');
+            } else if (opts.skyMood === 'night') {
+                shell.addColorStop(0, '#a6c2e2'); shell.addColorStop(0.14, '#4e637e'); shell.addColorStop(0.45, '#d2e2f5'); shell.addColorStop(0.84, '#41556e'); shell.addColorStop(1, '#1d2c42');
+            } else {
+                shell.addColorStop(0, '#eef5fc'); shell.addColorStop(0.14, '#c2d3e6'); shell.addColorStop(0.45, '#ffffff'); shell.addColorStop(0.84, '#bdd0e3'); shell.addColorStop(1, '#7c94b0');
+            }
             ctx.fillStyle = shell;
             ctx.beginPath();
             ctx.moveTo(ox + 225, oy);
@@ -505,7 +568,16 @@
             ctx.quadraticCurveTo(ox + 34, oy + 16, ox + 225, oy);
             ctx.closePath();
             ctx.fill();
-            ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(20, 42, 70, 0.5)'; ctx.stroke();
+            ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(20, 42, 70, 0.55)'; ctx.stroke();
+
+            // Subtle riveted fuselage ring seams on nose & tailcone
+            ctx.strokeStyle = 'rgba(24, 46, 72, 0.16)'; ctx.lineWidth = 1;
+            [68, 138, 195, fuseEnd + 28, fuseEnd + 78].forEach(rx => {
+                ctx.beginPath();
+                ctx.moveTo(ox + rx, oy + (rx < 100 ? 34 : 10));
+                ctx.lineTo(ox + rx, oy + fuseH - (rx < 100 ? 34 : 10));
+                ctx.stroke();
+            });
 
             // Cockpit panoramic windshield + sweeping specular reflection glint
             ctx.fillStyle = '#0f2238';
@@ -535,11 +607,22 @@
                 ctx.fillRect(ox + dx, oy + fuseH - 9, 14, 8);
             });
 
-            // Cutaway inner interior recess
+            // Deep-recessed cutaway interior + 3D inner ambient occlusion wall shadows
             ctx.fillStyle = '#0d1a2c';
             ctx.beginPath();
             ctx.roundRect(ox + 218, oy + 12, fuseEnd - 210, fuseH - 24, 16);
             ctx.fill();
+            ctx.strokeStyle = 'rgba(230, 240, 252, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Glowing LED emergency floor-path strips along cutaway edges (vivid at Night!)
+            const ledAlpha = opts.skyMood === 'night' ? 0.85 : 0.42;
+            ctx.fillStyle = `rgba(110, 200, 255, ${ledAlpha})`;
+            for (let lx = 248; lx < fuseEnd - 20; lx += 44) {
+                ctx.fillRect(ox + lx, oy + fuseH * 0.5 - 24, 12, 2);
+                ctx.fillRect(ox + lx, oy + fuseH * 0.5 + 22, 12, 2);
+            }
 
             // Fuselage window ovals (larger on B787 Dreamliner!)
             const winW = spec.id === 'b787' ? 16 : 12;
@@ -912,6 +995,86 @@
         ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
     }
 
+    /* Tiny glowing 3D seatback IFE entertainment display with live route arc! */
+    function drawIFEScreen(ctx, x, y, sw, sh, mood, t) {
+        const sc = ctx.createLinearGradient(x, y, x + sw, y + sh);
+        sc.addColorStop(0, '#041226'); sc.addColorStop(1, '#0d2b52');
+        ctx.save();
+        ctx.fillStyle = '#090e16';
+        ctx.beginPath(); ctx.roundRect(x - 3, y - 3, sw + 6, sh + 6, 6); ctx.fill();
+        ctx.fillStyle = sc;
+        ctx.beginPath(); ctx.roundRect(x, y, sw, sh, 4); ctx.fill();
+        // Soft screen glow spilling around bezel (extra atmospheric at night!)
+        if (mood === 'night') {
+            ctx.strokeStyle = 'rgba(110, 186, 255, 0.35)'; ctx.lineWidth = 4;
+            ctx.strokeRect(x - 2, y - 2, sw + 4, sh + 4);
+        }
+        // Moving route arc on map screen
+        ctx.strokeStyle = 'rgba(107, 182, 245, 0.55)'; ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x + sw * 0.14, y + sh * 0.72);
+        ctx.quadraticCurveTo(x + sw * 0.5, y + sh * 0.16, x + sw * 0.86, y + sh * 0.58);
+        ctx.stroke(); ctx.setLineDash([]);
+        // Tiny blinking plane dot along arc
+        const p = ((t * 0.18) % 1);
+        const mx = (1-p)*(1-p)*(x + sw*0.14) + 2*(1-p)*p*(x + sw*0.5) + p*p*(x + sw*0.86);
+        const my = (1-p)*(1-p)*(y + sh*0.72) + 2*(1-p)*p*(y + sh*0.16) + p*p*(y + sh*0.58);
+        ctx.fillStyle = '#f0cf88';
+        ctx.beginPath(); ctx.arc(mx, my, 2.4, 0, Math.PI * 2); ctx.fill();
+        // Mini HUD readout text
+        ctx.fillStyle = 'rgba(202, 228, 255, 0.85)';
+        ctx.font = `600 ${Math.max(6, Math.round(sh * 0.16))}px "JetBrains Mono", monospace`;
+        ctx.fillText('FL360 · 0.84M', x + 5, y + sh - 5);
+        ctx.restore();
+    }
+
+    /* 3D beveled recessed cabin window frame (gives thick realistic fuselage wall depth!) */
+    function drawWindowReveal3D(ctx, wx, wy, ww, wh, r, mood) {
+        // Outer recessed bevel shadow
+        ctx.save();
+        ctx.strokeStyle = mood === 'night' ? 'rgba(0,0,0,0.68)' : mood === 'sunset' ? 'rgba(42,18,32,0.52)' : 'rgba(46,72,104,0.34)';
+        ctx.lineWidth = 24;
+        ctx.beginPath(); ctx.roundRect(wx - 2, wy - 2, ww + 4, wh + 4, r + 4); ctx.stroke();
+        // Inner thick sculpted sidewall tunnel highlight
+        const rim = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+        if (mood === 'night') {
+            rim.addColorStop(0, '#14243b'); rim.addColorStop(0.5, '#2b4363'); rim.addColorStop(1, '#0d192b');
+        } else if (mood === 'sunset') {
+            rim.addColorStop(0, '#734452'); rim.addColorStop(0.5, '#f2ba96'); rim.addColorStop(1, '#4c2c3c');
+        } else {
+            rim.addColorStop(0, '#b6cae0'); rim.addColorStop(0.5, '#ffffff'); rim.addColorStop(1, '#9ab4cf');
+        }
+        ctx.strokeStyle = rim; ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, r); ctx.stroke();
+        ctx.restore();
+    }
+
+    /* 3D Overhead ribbed luggage bins + aisle ceiling perspective converging toward vanishing point */
+    function drawCabinPerspectiveTunnel(ctx, w, h, px, py, mood, accentHex) {
+        const vx = w * 0.5 + px * 0.25, vy = h * 0.42 + py * 0.2;
+        ctx.save();
+        // Overhead bin seam lines converging in true 3D perspective
+        ctx.strokeStyle = mood === 'night' ? 'rgba(130, 178, 232, 0.14)' : mood === 'sunset' ? 'rgba(255, 204, 166, 0.18)' : 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1.4;
+        [0.08, 0.22, 0.78, 0.92].forEach(xf => {
+            ctx.beginPath(); ctx.moveTo(w * xf, 0); ctx.lineTo(vx, vy); ctx.stroke();
+        });
+        // Floor aisle perspective runner + glowing LED escape path dots
+        const floorY = h * 0.78;
+        ctx.fillStyle = mood === 'night' ? 'rgba(6, 16, 32, 0.72)' : 'rgba(18, 36, 62, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.22, h); ctx.lineTo(vx - 34, vy + h * 0.22);
+        ctx.lineTo(vx + 34, vy + h * 0.22); ctx.lineTo(w * 0.78, h);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = accentHex; ctx.globalAlpha = mood === 'night' ? 0.75 : 0.35;
+        ctx.setLineDash([8, 12]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(w * 0.28, h); ctx.lineTo(vx - 26, vy + h * 0.24); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.72, h); ctx.lineTo(vx + 26, vy + h * 0.24); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        ctx.restore();
+    }
+
     function createCabinPOVController(canvas) {
         const ctx = canvas.getContext('2d');
         let animId = null, currentSeat = null, skyMood = 'day';
@@ -945,11 +1108,12 @@
             ctx.lineTo(w, h * 0.2 + py * 0.3); ctx.quadraticCurveTo(w * 0.5, h * 0.28 + py * 0.4, 0, h * 0.2 + py * 0.3); ctx.closePath(); ctx.fill();
 
             const compact = w < 640;
+            // True 3D overhead luggage bin ribs & floor aisle LED strip perspective
+            drawCabinPerspectiveTunnel(ctx, w, h, px, py, skyMood, skyMood === 'sunset' ? '#ffc58c' : '#74c0fc');
+
             const wx = (compact ? w * 0.14 : w * 0.42) + px * 0.5, wy = h * 0.22 + py * 0.4, ww = compact ? w * 0.72 : w * 0.46, wh = compact ? h * 0.36 : h * 0.48;
             drawSkyWindow(ctx, wx, wy, ww, wh, 54, t, skyMood, true);
-            ctx.lineWidth = 14;
-            ctx.strokeStyle = skyMood === 'night' ? '#1d324f' : skyMood === 'sunset' ? '#b88580' : '#d2e0ee';
-            ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 54); ctx.stroke();
+            drawWindowReveal3D(ctx, wx, wy, ww, wh, 54, skyMood);
 
             // Volumetric light shaft + floating motes from window into cabin
             drawCabinLightShaftAndMotes(ctx, wx, wy, ww, wh, skyMood, t, w, h);
@@ -959,19 +1123,30 @@
                 drawReadingLightCone(ctx, w * (compact ? 0.32 : 0.2), h * 0.18, 220, h * 0.6, 'rgba(255,224,166,0.22)');
             }
 
-            // Aviation seats receding in perspective
+            // 3D Sculpted aviation seats receding in perspective + live seatback IFE screens!
             const rows = compact
                 ? [{ x: w * 0.12 + px * 0.85, y: h * 0.58 + py * 0.7, s: 0.76 }, { x: w * 0.42 + px * 0.65, y: h * 0.56 + py * 0.5, s: 0.62 }]
                 : [{ x: w * 0.08 + px * 0.9, y: h * 0.52 + py * 0.8, s: 1.08 }, { x: w * 0.22 + px * 0.7, y: h * 0.48 + py * 0.6, s: 0.84 }, { x: w * 0.34 + px * 0.5, y: h * 0.46 + py * 0.45, s: 0.66 }];
-            rows.forEach(r => {
+            rows.forEach((r, idx) => {
                 const bw = 136 * r.s, bh = 250 * r.s;
+                // Soft 3D seat cast shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.34)';
+                ctx.beginPath(); ctx.roundRect(r.x + 12 * r.s, r.y + 10 * r.s, bw, bh, 18 * r.s); ctx.fill();
+                // Main sculpted backrest shell
                 const sg = ctx.createLinearGradient(r.x, r.y, r.x + bw, r.y + bh);
-                if (skyMood === 'night') { sg.addColorStop(0, '#19355c'); sg.addColorStop(1, '#0b192e'); }
-                else if (skyMood === 'sunset') { sg.addColorStop(0, '#3e4268'); sg.addColorStop(1, '#1d213d'); }
-                else { sg.addColorStop(0, '#2a5a91'); sg.addColorStop(1, '#153257'); }
+                if (skyMood === 'night') { sg.addColorStop(0, '#1e3f6b'); sg.addColorStop(0.5, '#132847'); sg.addColorStop(1, '#081424'); }
+                else if (skyMood === 'sunset') { sg.addColorStop(0, '#5a4e76'); sg.addColorStop(0.5, '#3b3759'); sg.addColorStop(1, '#1a1a30'); }
+                else { sg.addColorStop(0, '#366da8'); sg.addColorStop(0.5, '#224b7c'); sg.addColorStop(1, '#122a49'); }
                 ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(r.x, r.y, bw, bh, 18 * r.s); ctx.fill();
-                ctx.fillStyle = skyMood === 'night' ? '#9bb0c9' : skyMood === 'sunset' ? '#f6d6c4' : '#faf6f0';
+                // Crisp antimacassar linen headrest with shadow lip
+                ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                ctx.beginPath(); ctx.roundRect(r.x + 12 * r.s, r.y + 4 * r.s, bw - 24 * r.s, 72 * r.s, 10 * r.s); ctx.fill();
+                ctx.fillStyle = skyMood === 'night' ? '#a6bad2' : skyMood === 'sunset' ? '#fae0cf' : '#fcf8f2';
                 ctx.beginPath(); ctx.roundRect(r.x + 12 * r.s, r.y - 6 * r.s, bw - 24 * r.s, 72 * r.s, 10 * r.s); ctx.fill();
+                // Glowing IFE display screen on seatback!
+                if (idx === 0 || !compact) {
+                    drawIFEScreen(ctx, r.x + 20 * r.s, r.y + 84 * r.s, bw - 40 * r.s, 68 * r.s, skyMood, t);
+                }
             });
         }
 
@@ -997,10 +1172,13 @@
                 ctx.beginPath(); ctx.ellipse(lx, ly, rad, rad * 0.3, 0, 0, Math.PI * 2); ctx.fill();
             }
 
+            drawCabinPerspectiveTunnel(ctx, w, h, px, py, skyMood, '#e6c27a');
+
             const compact = w < 640;
             const wx = (compact ? w * 0.08 : w * 0.04) + px * 0.4, wy = h * 0.23 + py * 0.4, ww = compact ? w * 0.84 : w * 0.46, wh = compact ? h * 0.36 : h * 0.5;
             drawSkyWindow(ctx, wx, wy, ww, wh, 32, t, skyMood, true);
-            ctx.lineWidth = 10; ctx.strokeStyle = skyMood === 'sunset' ? '#eab66e' : skyMood === 'night' ? '#8f7242' : '#d2a862';
+            drawWindowReveal3D(ctx, wx, wy, ww, wh, 32, skyMood);
+            ctx.lineWidth = 4; ctx.strokeStyle = skyMood === 'sunset' ? '#ffcf88' : skyMood === 'night' ? '#9c7c48' : '#e0b970';
             ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 32); ctx.stroke();
             ctx.fillStyle = skyMood === 'night' ? '#0b2624' : '#12423c';
             ctx.beginPath(); ctx.roundRect(wx - 28, wy - 8, 56, wh + 32, 12); ctx.fill();
@@ -1015,17 +1193,21 @@
             const chairs = compact
                 ? [{ x: w * 0.14 + px * 0.85, y: h * 0.59 + py * 0.7, s: 0.82 }, { x: w * 0.54 + px * 0.65, y: h * 0.57 + py * 0.55, s: 0.7 }]
                 : [{ x: w * 0.18 + px * 0.95, y: h * 0.49 + py * 0.85, s: 1.15 }, { x: w * 0.36 + px * 0.72, y: h * 0.46 + py * 0.65, s: 0.9 }, { x: w * 0.66 + px * 0.75, y: h * 0.47 + py * 0.65, s: 0.9 }];
-            chairs.forEach(c => {
+            chairs.forEach((c, idx) => {
                 const bw = 150 * c.s, bh = 250 * c.s;
+                ctx.fillStyle = 'rgba(0,0,0,0.42)';
+                ctx.beginPath(); ctx.roundRect(c.x + 12 * c.s, c.y + 12 * c.s, bw, bh, 20 * c.s); ctx.fill();
                 const cg = ctx.createLinearGradient(c.x, c.y, c.x + bw, c.y + bh);
-                if (skyMood === 'night') { cg.addColorStop(0, '#1e5b52'); cg.addColorStop(0.55, '#0f3630'); cg.addColorStop(1, '#071c19'); }
-                else if (skyMood === 'sunset') { cg.addColorStop(0, '#368a7a'); cg.addColorStop(0.55, '#1d524a'); cg.addColorStop(1, '#0f2c28'); }
-                else { cg.addColorStop(0, '#2e887b'); cg.addColorStop(0.55, '#1b574e'); cg.addColorStop(1, '#103833'); }
+                if (skyMood === 'night') { cg.addColorStop(0, '#22665c'); cg.addColorStop(0.55, '#103933'); cg.addColorStop(1, '#061a17'); }
+                else if (skyMood === 'sunset') { cg.addColorStop(0, '#3e9987'); cg.addColorStop(0.55, '#1f5950'); cg.addColorStop(1, '#0e2b27'); }
+                else { cg.addColorStop(0, '#339485'); cg.addColorStop(0.55, '#1c5c52'); cg.addColorStop(1, '#0e332e'); }
                 ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(c.x, c.y, bw, bh, 20 * c.s); ctx.fill();
-                ctx.fillStyle = skyMood === 'night' ? '#256c62' : '#359688';
+                // Sculpted velvet headrest & metallic gold piping
+                ctx.fillStyle = skyMood === 'night' ? '#2c7c70' : '#3ca897';
                 ctx.beginPath(); ctx.roundRect(c.x + 16 * c.s, c.y - 24 * c.s, bw - 32 * c.s, 48 * c.s, 14 * c.s); ctx.fill();
-                ctx.strokeStyle = skyMood === 'sunset' ? 'rgba(255,212,140,0.72)' : 'rgba(230,194,122,0.58)';
+                ctx.strokeStyle = skyMood === 'sunset' ? 'rgba(255,212,140,0.78)' : 'rgba(230,194,122,0.62)';
                 ctx.lineWidth = 2; ctx.strokeRect(c.x + 8 * c.s, c.y + 26 * c.s, bw - 16 * c.s, bh * 0.52);
+                if (idx === 0) drawIFEScreen(ctx, c.x + 26 * c.s, c.y + 44 * c.s, bw - 52 * c.s, 72 * c.s, skyMood, t);
             });
         }
 
@@ -1057,22 +1239,41 @@
             const compact = w < 640;
             const wx = (compact ? w * 0.1 : w * 0.03) + px * 0.4, wy = h * 0.21 + py * 0.35, ww = compact ? w * 0.8 : w * 0.34, wh = compact ? h * 0.38 : h * 0.58;
             drawSkyWindow(ctx, wx, wy, ww, wh, 26, t, skyMood, false);
-            ctx.lineWidth = 8; ctx.strokeStyle = '#d4aa60'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 26); ctx.stroke();
+            drawWindowReveal3D(ctx, wx, wy, ww, wh, 26, skyMood);
+            ctx.lineWidth = 4; ctx.strokeStyle = '#e0b86c'; ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 26); ctx.stroke();
+
+            // Personal wide 3D cinema suite display on the walnut wall
+            if (!compact) {
+                drawIFEScreen(ctx, w * 0.56 + px * 0.6, h * 0.22 + py * 0.45, Math.min(240, w * 0.2), 118, skyMood, t);
+            }
 
             drawCabinLightShaftAndMotes(ctx, wx, wy, ww, wh, skyMood, t, w, h);
 
             const bx = (compact ? w * 0.08 : w * 0.25) + px * 0.8, by = (compact ? h * 0.65 : h * 0.61) + py * 0.7;
             const bwSuite = compact ? w * 0.84 : w * 0.56;
+            // Suite bed base shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.beginPath(); ctx.roundRect(bx + 8, by + 64, bwSuite, h * 0.34, 22); ctx.fill();
             ctx.fillStyle = skyMood === 'night' ? '#13332d' : '#1f4f46';
             ctx.beginPath(); ctx.roundRect(bx + 12, by - 42, bwSuite - 24, 88, 16); ctx.fill();
             ctx.strokeStyle = '#e6c27a'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.fillStyle = skyMood === 'night' ? '#c9bfae' : skyMood === 'sunset' ? '#ffeede' : '#faf5ea';
+            // Plump pillows with soft shaded undersides
+            ctx.fillStyle = 'rgba(0,0,0,0.18)';
+            ctx.beginPath(); ctx.roundRect(bx + 26, by + 12, bwSuite * 0.38, 60, 12); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.52, by + 12, bwSuite * 0.38, 60, 12); ctx.fill();
+            ctx.fillStyle = skyMood === 'night' ? '#cfc4b2' : skyMood === 'sunset' ? '#fff0e0' : '#fcf8f0';
             ctx.beginPath(); ctx.roundRect(bx + 26, by + 2, bwSuite * 0.38, 60, 12); ctx.fill();
             ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.52, by + 2, bwSuite * 0.38, 60, 12); ctx.fill();
-            ctx.fillStyle = skyMood === 'night' ? '#b3a38d' : skyMood === 'sunset' ? '#f2d9c2' : '#ede2cd';
-            ctx.beginPath(); ctx.roundRect(bx, by + 54, bwSuite, h * 0.34, 20); ctx.fill();
+            // Quilted duvet with 3D sheen gradient
+            const dv = ctx.createLinearGradient(bx, by + 54, bx + bwSuite, by + 54 + h * 0.3);
+            if (skyMood === 'night') { dv.addColorStop(0, '#c0b19b'); dv.addColorStop(1, '#8d7d68'); }
+            else if (skyMood === 'sunset') { dv.addColorStop(0, '#fae2cc'); dv.addColorStop(1, '#d6b092'); }
+            else { dv.addColorStop(0, '#f5eee0'); dv.addColorStop(1, '#d8ccb4'); }
+            ctx.fillStyle = dv; ctx.beginPath(); ctx.roundRect(bx, by + 54, bwSuite, h * 0.34, 20); ctx.fill();
+            // Folded cobalt cashmere throw blanket
             ctx.fillStyle = skyMood === 'night' ? '#143c68' : '#1c5da0';
-            ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.28, by + 122, bwSuite * 0.44, 90, 12); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(bx + bwSuite * 0.24, by + 118, bwSuite * 0.52, 92, 14); ctx.fill();
+            ctx.strokeStyle = 'rgba(230,194,122,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
         }
 
         function render(now) {
@@ -1149,33 +1350,51 @@
         const w = canvas.width = 520, h = canvas.height = 280;
         if (cabinId === 'suite') {
             const g = ctx.createLinearGradient(0, 0, w, h);
-            g.addColorStop(0, '#3a1b0e'); g.addColorStop(0.55, '#6e371c'); g.addColorStop(1, '#221007');
+            g.addColorStop(0, '#3a1b0e'); g.addColorStop(0.55, '#7a3e20'); g.addColorStop(1, '#1e0e06');
             ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            drawSkyWindow(ctx, 22, 28, 175, 195, 20, 1, 'sunset', false);
-            ctx.strokeStyle = 'rgba(235,198,126,0.85)'; ctx.lineWidth = 2;
-            [295, 420].forEach(cx => { ctx.beginPath(); ctx.moveTo(cx, 54); ctx.lineTo(cx+40, 94); ctx.lineTo(cx, 134); ctx.lineTo(cx-40, 94); ctx.closePath(); ctx.stroke(); });
-            ctx.fillStyle = '#1f4f46'; ctx.beginPath(); ctx.roundRect(206, 162, 282, 48, 10); ctx.fill();
-            ctx.fillStyle = '#f8f0df'; ctx.beginPath(); ctx.roundRect(220, 186, 114, 42, 8); ctx.fill(); ctx.beginPath(); ctx.roundRect(352, 186, 114, 42, 8); ctx.fill();
-            ctx.fillStyle = '#e8d7b8'; ctx.beginPath(); ctx.roundRect(200, 218, 294, 62, 10); ctx.fill();
+            drawSkyWindow(ctx, 22, 26, 178, 198, 22, 1, 'sunset', false);
+            drawWindowReveal3D(ctx, 22, 26, 178, 198, 22, 'sunset');
+            ctx.strokeStyle = 'rgba(245,208,136,0.88)'; ctx.lineWidth = 2;
+            [305, 432].forEach(cx => { ctx.beginPath(); ctx.moveTo(cx, 48); ctx.lineTo(cx+38, 86); ctx.lineTo(cx, 124); ctx.lineTo(cx-38, 86); ctx.closePath(); ctx.stroke(); });
+            drawCabinLightShaftAndMotes(ctx, 22, 26, 178, 198, 'sunset', 1.2, w, h);
+            drawIFEScreen(ctx, 262, 54, 108, 62, 'sunset', 2.4);
+            ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.roundRect(208, 168, 286, 52, 12); ctx.fill();
+            ctx.fillStyle = '#1f4f46'; ctx.beginPath(); ctx.roundRect(206, 160, 282, 48, 10); ctx.fill();
+            ctx.strokeStyle = '#e6c27a'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = '#fff3e2'; ctx.beginPath(); ctx.roundRect(220, 184, 114, 42, 8); ctx.fill(); ctx.beginPath(); ctx.roundRect(352, 184, 114, 42, 8); ctx.fill();
+            ctx.fillStyle = '#e8d7b8'; ctx.beginPath(); ctx.roundRect(200, 216, 294, 64, 10); ctx.fill();
+            ctx.fillStyle = '#1c5da0'; ctx.beginPath(); ctx.roundRect(272, 232, 152, 48, 8); ctx.fill();
         } else if (cabinId === 'business') {
             const g = ctx.createLinearGradient(0, 0, 0, h);
-            g.addColorStop(0, '#0f2035'); g.addColorStop(0.5, '#1d364d'); g.addColorStop(1, '#0b1624');
+            g.addColorStop(0, '#0f2035'); g.addColorStop(0.5, '#24425c'); g.addColorStop(1, '#091422');
             ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            drawSkyWindow(ctx, 18, 34, 214, 178, 22, 2, 'day', true);
-            ctx.fillStyle = '#12423c'; ctx.fillRect(10, 32, 24, 185); ctx.fillRect(218, 32, 24, 185);
-            [274, 378].forEach((cx, i) => {
-                ctx.fillStyle = i === 0 ? '#247165' : '#1b554c'; ctx.beginPath(); ctx.roundRect(cx, 106, 86, 148, 14); ctx.fill();
-                ctx.fillStyle = '#338f80'; ctx.beginPath(); ctx.roundRect(cx + 8, 86, 70, 32, 10); ctx.fill();
+            drawSkyWindow(ctx, 18, 30, 214, 184, 24, 2, 'day', true);
+            drawWindowReveal3D(ctx, 18, 30, 214, 184, 24, 'day');
+            drawCabinLightShaftAndMotes(ctx, 18, 30, 214, 184, 'day', 2.0, w, h);
+            ctx.fillStyle = '#12423c'; ctx.fillRect(10, 28, 22, 190); ctx.fillRect(222, 28, 22, 190);
+            [274, 382].forEach((cx, i) => {
+                ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.roundRect(cx + 8, 112, 88, 148, 14); ctx.fill();
+                const sg = ctx.createLinearGradient(cx, 104, cx + 88, 254);
+                sg.addColorStop(0, i === 0 ? '#2f9182' : '#247165'); sg.addColorStop(1, '#0e332d');
+                ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(cx, 104, 88, 148, 14); ctx.fill();
+                ctx.fillStyle = '#3ea897'; ctx.beginPath(); ctx.roundRect(cx + 8, 82, 72, 34, 10); ctx.fill();
+                ctx.strokeStyle = 'rgba(230,194,122,0.58)'; ctx.lineWidth = 1.5; ctx.strokeRect(cx + 6, 116, 76, 98);
+                if (i === 0) drawIFEScreen(ctx, cx + 14, 128, 60, 38, 'day', 3.1);
             });
         } else {
             const g = ctx.createLinearGradient(0, 0, w, h);
-            g.addColorStop(0, '#124a8a'); g.addColorStop(0.42, '#b8d4ee'); g.addColorStop(1, '#84a5c7');
+            g.addColorStop(0, '#0f4c8f'); g.addColorStop(0.42, '#c8dff5'); g.addColorStop(1, '#7a9ec2');
             ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            drawSkyWindow(ctx, 256, 32, 234, 170, 36, 3, 'day', true);
-            ctx.lineWidth = 8; ctx.strokeStyle = '#d3e1ef'; ctx.beginPath(); ctx.roundRect(256, 32, 234, 170, 36); ctx.stroke();
-            [42, 148].forEach(cx => {
-                ctx.fillStyle = '#244e80'; ctx.beginPath(); ctx.roundRect(cx, 118, 84, 138, 12); ctx.fill();
-                ctx.fillStyle = '#faf5ea'; ctx.beginPath(); ctx.roundRect(cx + 10, 110, 64, 38, 8); ctx.fill();
+            drawSkyWindow(ctx, 256, 30, 234, 174, 38, 3, 'day', true);
+            drawWindowReveal3D(ctx, 256, 30, 234, 174, 38, 'day');
+            drawCabinLightShaftAndMotes(ctx, 256, 30, 234, 174, 'day', 0.8, w, h);
+            [38, 144].forEach((cx, i) => {
+                ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.roundRect(cx + 7, 122, 86, 138, 12); ctx.fill();
+                const sg = ctx.createLinearGradient(cx, 114, cx + 86, 256);
+                sg.addColorStop(0, '#3266a1'); sg.addColorStop(1, '#142f54');
+                ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(cx, 114, 86, 138, 12); ctx.fill();
+                ctx.fillStyle = '#fcf8f2'; ctx.beginPath(); ctx.roundRect(cx + 10, 106, 66, 38, 8); ctx.fill();
+                if (i === 0) drawIFEScreen(ctx, cx + 14, 152, 58, 36, 'day', 1.5);
             });
         }
     }

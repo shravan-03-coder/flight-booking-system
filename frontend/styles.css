@@ -1389,8 +1389,36 @@ button:active, .btn-cream:active, .btn-sky:active, .btn-emerald:active, .btn-gla
     box-shadow: 0 0 28px var(--sky);
 }
 
+/* Floating 3D Flight Instrument Callouts on Hero */
+.hero-flight-hud {
+    position: absolute; top: 44%; z-index: 2;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 14px;
+    background: var(--hud-bg); border: 1px solid var(--sky-border);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 18px 40px rgba(2, 12, 28, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+    animation: hudFloat3D 5.8s ease-in-out infinite alternate;
+}
+.hero-hud-left { left: clamp(16px, 3vw, 48px); }
+.hero-hud-right { right: clamp(16px, 3vw, 48px); animation-delay: -2.9s; }
+.hero-flight-hud .fh-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+    box-shadow: 0 0 10px var(--success);
+    animation: radarPulse 2s ease-in-out infinite;
+}
+.hero-flight-hud .fh-lbl { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.14em; color: var(--text-dim); }
+.hero-flight-hud .fh-val { font-size: 0.78rem; font-weight: 600; color: #fff; }
+@keyframes hudFloat3D {
+    from { transform: translate3d(0, -6px, 0); }
+    to { transform: translate3d(0, 7px, 0); }
+}
+@media (max-width: 1180px) { .hero-flight-hud { display: none; } }
+
 /* Respect reduced motion across ALL Atelier animations */
 @media (prefers-reduced-motion: reduce) {
+    .hero-flight-hud,
+    .hero-flight-hud .fh-dot,
     body.motion-ready,
     .spatial-hero-overlay > *,
     .hero-cabin-dock > *,
