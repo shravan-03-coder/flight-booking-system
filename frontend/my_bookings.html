@@ -51,6 +51,7 @@
 
     <script src="data-engine.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script>
         function renderTrips() {
             const cur = getCurrentUser();
@@ -63,24 +64,24 @@
             list.innerHTML = mine.slice().reverse().map(b => `
                 <article class="flight-card">
                     <div class="fc-left">
-                        <h3>${b.flightName} <span class="pill-badge gold">${b.primaryCabin || 'Economy'}</span></h3>
-                        <div class="fc-airline">${b.aircraftName || 'Airbus A320neo'} · Ref <span class="mono">${b.bookingId}</span></div>
+                        <h3>${escapeHTML(b.flightName)} <span class="pill-badge gold">${escapeHTML(b.primaryCabin || 'Economy')}</span></h3>
+                        <div class="fc-airline">${escapeHTML(b.aircraftName || 'Airbus A320neo')} · Ref <span class="mono">${escapeHTML(b.bookingId)}</span></div>
                         <div class="fc-badges">
-                            <span class="pill-badge sky">Seat(s): ${(b.seats || []).join(', ')}</span>
-                            <span class="pill-badge">${b.co2Kg || 120} kg CO₂</span>
+                            <span class="pill-badge sky">Seat(s): ${escapeHTML((b.seats || []).join(', '))}</span>
+                            <span class="pill-badge">${Number(b.co2Kg || 120)} kg CO₂</span>
                             <span class="pill-badge emerald">Confirmed</span>
                         </div>
                     </div>
                     <div class="fc-timeline">
-                        <div class="fc-time-col"><div class="t">${b.departureTime || '—'}</div><div class="c">${b.sourceCode || 'DEP'}</div></div>
-                        <div class="fc-arc"><span>${b.duration || '—'}</span><div class="fc-arc-line"></div><span>${b.bookingDate}</span></div>
-                        <div class="fc-time-col"><div class="t">${b.arrivalTime || '—'}</div><div class="c">${b.destCode || 'ARR'}</div></div>
+                        <div class="fc-time-col"><div class="t">${escapeHTML(b.departureTime || '—')}</div><div class="c">${escapeHTML(b.sourceCode || 'DEP')}</div></div>
+                        <div class="fc-arc"><span>${escapeHTML(b.duration || '—')}</span><div class="fc-arc-line"></div><span>${escapeHTML(b.bookingDate)}</span></div>
+                        <div class="fc-time-col"><div class="t">${escapeHTML(b.arrivalTime || '—')}</div><div class="c">${escapeHTML(b.destCode || 'ARR')}</div></div>
                     </div>
                     <div class="fc-right">
                         <div class="fc-price">${SkyData.formatINR(b.totalPrice)}</div>
                         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end;">
-                            <button class="btn-sky btn-sm" onclick="openBoardingPass('${b.bookingId}')">Boarding Pass</button>
-                            <button class="btn-delete btn-sm" onclick="cancelTrip('${b.bookingId}')">Cancel</button>
+                            <button class="btn-sky btn-sm" data-bid="${escapeHTML(b.bookingId)}" onclick="openBoardingPass(this.dataset.bid)">Boarding Pass</button>
+                            <button class="btn-delete btn-sm" data-bid="${escapeHTML(b.bookingId)}" onclick="cancelTrip(this.dataset.bid)">Cancel</button>
                         </div>
                     </div>
                 </article>

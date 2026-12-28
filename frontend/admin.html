@@ -18,7 +18,7 @@
                 <a href="admin.html" class="nav-link active">Admin</a>
             </div>
             <div class="nav-auth">
-                <span class="user-display admin-badge">★ admin123@gmail.com</span>
+                <span class="user-display admin-badge">★ Fleet Admin</span>
                 <button class="btn-logout btn-sm" onclick="handleLogout()">Logout</button>
             </div>
             <div class="hamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></div>
@@ -107,6 +107,7 @@
 
     <script src="data-engine.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script>
         window.addEventListener('load', () => {
             ensureDemoAccounts();
@@ -168,8 +169,8 @@
         function displayUsers() {
             const users = JSON.parse(localStorage.getItem('users') || '[]');
             document.getElementById('usersTableBody').innerHTML = users.map(u => `
-                <tr><td>#${u.id}</td><td>${u.name}</td><td>${u.email}</td><td><span class="pill-badge ${u.email === ADMIN_EMAIL ? 'gold' : 'sky'}">${u.email === ADMIN_EMAIL ? 'Admin' : 'Traveler'}</span></td>
-                <td>${u.email === ADMIN_EMAIL ? '—' : `<button class="btn-delete btn-sm" onclick="deleteUser(${u.id})">Delete</button>`}</td></tr>
+                <tr><td>#${escapeHTML(u.id)}</td><td>${escapeHTML(u.name)}</td><td>${escapeHTML(u.email)}</td><td><span class="pill-badge ${u.email === ADMIN_EMAIL ? 'gold' : 'sky'}">${u.email === ADMIN_EMAIL ? 'Admin' : 'Traveler'}</span></td>
+                <td>${u.email === ADMIN_EMAIL ? '—' : `<button class="btn-delete btn-sm" onclick="deleteUser(${Number(u.id)})">Delete</button>`}</td></tr>
             `).join('');
         }
         function deleteUser(id) {
@@ -179,15 +180,15 @@
         function displayFlights() {
             const flights = SkyData.getAllFlights();
             document.getElementById('flightsTableBody').innerHTML = flights.slice(0, 30).map(f => `
-                <tr><td><strong>${f.flight_name}</strong></td><td>${f.aircraftShort}</td><td>${f.sourceCode} → ${f.destCode}</td><td class="mono">${f.departure_time}–${f.arrival_time}</td><td class="mono">${SkyData.formatINR(f.price)}</td><td class="mono">${f.available_seats}/${f.total_seats}</td></tr>
+                <tr><td><strong>${escapeHTML(f.flight_name)}</strong></td><td>${escapeHTML(f.aircraftShort)}</td><td>${escapeHTML(f.sourceCode)} → ${escapeHTML(f.destCode)}</td><td class="mono">${escapeHTML(f.departure_time)}–${escapeHTML(f.arrival_time)}</td><td class="mono">${SkyData.formatINR(f.price)}</td><td class="mono">${Number(f.available_seats)}/${Number(f.total_seats)}</td></tr>
             `).join('');
         }
         function displayBookings() {
             const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
             document.getElementById('noBookingsMessage').style.display = bookings.length ? 'none' : 'block';
             document.getElementById('bookingsTableBody').innerHTML = bookings.map(b => `
-                <tr><td class="mono">${b.bookingId}</td><td>${b.userName || 'Guest'}</td><td>${b.flightName}</td><td>${b.aircraftName || 'A320neo'}</td><td class="mono">${(b.seats || []).join(', ')}</td><td class="mono">${SkyData.formatINR(b.totalPrice)}</td>
-                <td><button class="btn-delete btn-sm" onclick="cancelBooking('${b.bookingId}')">Cancel</button></td></tr>
+                <tr><td class="mono">${escapeHTML(b.bookingId)}</td><td>${escapeHTML(b.userName || 'Guest')}</td><td>${escapeHTML(b.flightName)}</td><td>${escapeHTML(b.aircraftName || 'A320neo')}</td><td class="mono">${escapeHTML((b.seats || []).join(', '))}</td><td class="mono">${SkyData.formatINR(b.totalPrice)}</td>
+                <td><button class="btn-delete btn-sm" data-cancel-id="${escapeHTML(b.bookingId)}" onclick="cancelBooking(this.dataset.cancelId)">Cancel</button></td></tr>
             `).join('');
         }
         function cancelBooking(id) {

@@ -5,16 +5,18 @@ Author: Your Name
 Date: 2024
 """
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session
 from flask_cors import CORS
 import mysql.connector
 from mysql.connector import Error
 import json
+import re
+import secrets
+from functools import wraps
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
 
-import os
 try:
     base_dir = os.path.dirname(os.path.abspath(__file__))
 except NameError:
@@ -23,8 +25,69 @@ frontend_dir = os.path.join(os.path.dirname(base_dir), 'frontend')
 
 # Initialize Flask Application
 app = Flask(__name__, static_folder=frontend_dir, static_url_path='')
-CORS(app)
-app.secret_key = 'your_secret_key_here_change_in_production'
+
+allowed_origins = [
+    o.strip() for o in os.environ.get(
+        'ALLOWED_ORIGINS',
+        'http://localhost:5000,http://127.0.0.1:5000,https://skybook03.netlify.app'
+    ).split(',') if o.strip()
+]
+CORS(app, resources={r"/api/*": {"origins": allowed_origins}}, supports_credentials=True)
+
+app.secret_key = os.environ.get('FLASK_SECRET_KEY') or secrets.token_hex(32)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    SESSION_COOKIE_SECURE=os.environ.get('FLASK_ENV') == 'production',
+    MAX_CONTENT_LENGTH=2 * 1024 * 1024,  # 2 MB request limit
+)
+
+ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin123@gmail.com').strip().lower()
+EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+
+
+def _safe_csv_cell(val):
+    s = str(val if val is not None else '')
+    return "'" + s if s and s[0] in ('=', '+', '-', '@', '\t', '\r') else s
+
+
+def require_auth(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not session.get('user_id'):
+            return jsonify({'success': False, 'message': 'Authentication required'}), 401
+        return fn(*args, **kwargs)
+    return wrapper
+
+
+def require_admin(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not session.get('user_id'):
+            return jsonify({'success': False, 'message': 'Authentication required'}), 401
+        if not session.get('is_admin'):
+            return jsonify({'success': False, 'message': 'Administrator privileges required'}), 403
+        return fn(*args, **kwargs)
+    return wrapper
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'DENY')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.setdefault('Permissions-Policy', 'geolocation=(), microphone=(), camera=()')
+    response.headers.setdefault(
+        'Content-Security-Policy',
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "img-src 'self' data: blob:; "
+        "connect-src 'self' https://skybook03.netlify.app http://localhost:5000 http://127.0.0.1:5000; "
+        "frame-ancestors 'none'; base-uri 'self';"
+    )
+    return response
 
 # ========================================
 # DATABASE CONFIGURATION
@@ -33,7 +96,7 @@ app.secret_key = 'your_secret_key_here_change_in_production'
 DB_CONFIG = {
     'host': os.environ.get('DB_HOST', 'localhost'),
     'user': os.environ.get('DB_USER', 'root'),
-    'password': os.environ.get('DB_PASSWORD', 'Admin1234!'),  # Set via env var or after password reset
+    'password': os.environ.get('DB_PASSWORD', ''),
     'database': os.environ.get('DB_NAME', 'flight_booking_system'),
     'raise_on_warnings': True
 }
@@ -454,14 +517,20 @@ def populate_sample_flights():
 def register():
     """Register a new user"""
     try:
-        data = request.get_json()
-        name = data.get('name', '').strip()
-        email = data.get('email', '').strip()
-        password = data.get('password', '')
+        data = request.get_json(silent=True) or {}
+        name = str(data.get('name', '')).strip()[:100]
+        email = str(data.get('email', '')).strip().lower()[:100]
+        password = str(data.get('password', ''))
 
         # Validation
         if not all([name, email, password]):
             return jsonify({'success': False, 'message': 'All fields are required'}), 400
+
+        if not EMAIL_RE.match(email):
+            return jsonify({'success': False, 'message': 'Please provide a valid email address'}), 400
+
+        if email == ADMIN_EMAIL:
+            return jsonify({'success': False, 'message': 'This email address is reserved'}), 403
 
         if len(password) < 6:
             return jsonify({'success': False, 'message': 'Password must be at least 6 characters'}), 400
@@ -500,15 +569,15 @@ def register():
 
     except Exception as e:
         print(f"Registration error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to complete registration'}), 500
 
 @app.route('/api/login', methods=['POST'])
 def login():
     """Login user"""
     try:
-        data = request.get_json()
-        email = data.get('email', '').strip()
-        password = data.get('password', '')
+        data = request.get_json(silent=True) or {}
+        email = str(data.get('email', '')).strip().lower()
+        password = str(data.get('password', ''))
 
         if not email or not password:
             return jsonify({'success': False, 'message': 'Email and password required'}), 400
@@ -524,12 +593,18 @@ def login():
             user = cursor.fetchone()
 
             if user and check_password_hash(user['password'], password):
+                is_admin_user = user['email'].lower() == ADMIN_EMAIL
+                session.clear()
+                session['user_id'] = user['user_id']
+                session['email'] = user['email']
+                session['is_admin'] = is_admin_user
                 return jsonify({
                     'success': True,
                     'message': 'Login successful',
                     'user_id': user['user_id'],
                     'name': user['name'],
-                    'email': user['email']
+                    'email': user['email'],
+                    'is_admin': is_admin_user
                 }), 200
             else:
                 return jsonify({'success': False, 'message': 'Invalid email or password'}), 401
@@ -540,7 +615,14 @@ def login():
 
     except Exception as e:
         print(f"Login error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to sign in'}), 500
+
+
+@app.route('/api/logout', methods=['POST'])
+def logout():
+    """Clear server-side session"""
+    session.clear()
+    return jsonify({'success': True, 'message': 'Signed out'}), 200
 
 # ========================================
 # FLIGHT ROUTES
@@ -576,7 +658,7 @@ def get_flights():
 
     except Exception as e:
         print(f"Get flights error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to load flights'}), 500
 
 @app.route('/api/search-flights', methods=['POST'])
 def search_flights():
@@ -616,25 +698,28 @@ def search_flights():
 
     except Exception as e:
         print(f"Search flights error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to search flights'}), 500
 
 # ========================================
 # BOOKING ROUTES
 # ========================================
 
 @app.route('/api/book-flight', methods=['POST'])
+@require_auth
 def book_flight():
-    """Book a flight"""
+    """Book a flight (authenticated, server-verified pricing)"""
     try:
-        data = request.get_json()
-        user_id = data.get('user_id')
+        data = request.get_json(silent=True) or {}
+        user_id = session['user_id']
         flight_id = data.get('flight_id')
         passengers = data.get('passengers', [])
         seats = data.get('seats', [])
-        total_price = data.get('total_price')
 
-        if not all([user_id, flight_id, passengers, seats]):
-            return jsonify({'success': False, 'message': 'Missing required fields'}), 400
+        if not flight_id or not isinstance(passengers, list) or not isinstance(seats, list) or not passengers or len(passengers) != len(seats):
+            return jsonify({'success': False, 'message': 'Invalid booking payload'}), 400
+
+        if len(seats) > 6:
+            return jsonify({'success': False, 'message': 'Maximum 6 seats per booking'}), 400
 
         connection = get_db_connection()
         if connection is None:
@@ -643,9 +728,9 @@ def book_flight():
         cursor = connection.cursor(dictionary=True)
 
         try:
-            # Check flight availability
+            # Check flight availability & compute authoritative price server-side
             cursor.execute(
-                "SELECT available_seats FROM flights WHERE flight_id = %s",
+                "SELECT available_seats, price FROM flights WHERE flight_id = %s FOR UPDATE",
                 (flight_id,)
             )
             flight = cursor.fetchone()
@@ -653,11 +738,13 @@ def book_flight():
             if not flight or flight['available_seats'] < len(seats):
                 return jsonify({'success': False, 'message': 'Not enough seats available'}), 400
 
+            server_total_price = float(flight['price']) * len(seats)
+
             # Create booking
             cursor.execute("""
                 INSERT INTO bookings (user_id, flight_id, total_price, status)
                 VALUES (%s, %s, %s, %s)
-            """, (user_id, flight_id, total_price, 'confirmed'))
+            """, (user_id, flight_id, server_total_price, 'confirmed'))
 
             booking_id = cursor.lastrowid
 
@@ -707,11 +794,14 @@ def book_flight():
 
     except Exception as e:
         print(f"Booking error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to complete booking'}), 500
 
 @app.route('/api/bookings/<int:user_id>', methods=['GET'])
+@require_auth
 def get_user_bookings(user_id):
-    """Get user bookings"""
+    """Get user bookings (owner or admin only)"""
+    if session.get('user_id') != user_id and not session.get('is_admin'):
+        return jsonify({'success': False, 'message': 'Forbidden'}), 403
     try:
         connection = get_db_connection()
         if connection is None:
@@ -743,27 +833,31 @@ def get_user_bookings(user_id):
 
     except Exception as e:
         print(f"Get bookings error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to load bookings'}), 500
 
 # ========================================
 # ADMIN ROUTES
 # ========================================
 
 @app.route('/api/admin/add-flight', methods=['POST'])
+@require_admin
 def admin_add_flight():
     """Add a new flight (Admin only)"""
     try:
-        data = request.get_json()
-        flight_name = data.get('flight_name', '').strip()
-        source = data.get('source', '').upper()
-        destination = data.get('destination', '').upper()
+        data = request.get_json(silent=True) or {}
+        flight_name = str(data.get('flight_name', '')).strip()[:50]
+        source = str(data.get('source', '')).strip().upper()[:100]
+        destination = str(data.get('destination', '')).strip().upper()[:100]
         departure_time = data.get('departure_time')
         arrival_time = data.get('arrival_time')
-        price = data.get('price')
-        total_seats = data.get('total_seats')
+        try:
+            price = float(data.get('price'))
+            total_seats = int(data.get('total_seats'))
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'message': 'Price and total_seats must be valid numbers'}), 400
 
-        if not all([flight_name, source, destination, departure_time, arrival_time, price, total_seats]):
-            return jsonify({'success': False, 'message': 'All fields are required'}), 400
+        if not all([flight_name, source, destination, departure_time, arrival_time]) or price <= 0 or total_seats < 1 or total_seats > 600:
+            return jsonify({'success': False, 'message': 'Invalid flight details'}), 400
 
         connection = get_db_connection()
         if connection is None:
@@ -807,9 +901,10 @@ def admin_add_flight():
 
     except Exception as e:
         print(f"Add flight error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to add flight'}), 500
 
 @app.route('/api/admin/delete-flight/<int:flight_id>', methods=['DELETE'])
+@require_admin
 def admin_delete_flight(flight_id):
     """Delete a flight (Admin only)"""
     try:
@@ -820,11 +915,12 @@ def admin_delete_flight(flight_id):
         cursor = connection.cursor()
 
         try:
-            cursor.execute("DELETE FROM flights WHERE flight_id = %s", (flight_id,))
             cursor.execute("DELETE FROM seats WHERE flight_id = %s", (flight_id,))
+            cursor.execute("DELETE FROM flights WHERE flight_id = %s", (flight_id,))
+            deleted = cursor.rowcount
             connection.commit()
 
-            if cursor.rowcount == 0:
+            if deleted == 0:
                 return jsonify({'success': False, 'message': 'Flight not found'}), 404
 
             return jsonify({'success': True, 'message': 'Flight deleted successfully'}), 200
@@ -835,9 +931,10 @@ def admin_delete_flight(flight_id):
 
     except Exception as e:
         print(f"Delete flight error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to delete flight'}), 500
 
 @app.route('/api/admin/users', methods=['GET'])
+@require_admin
 def admin_get_users():
     """Get all users (Admin only)"""
     try:
@@ -859,9 +956,10 @@ def admin_get_users():
 
     except Exception as e:
         print(f"Get users error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to load users'}), 500
 
 @app.route('/api/admin/delete-user/<int:user_id>', methods=['DELETE'])
+@require_admin
 def admin_delete_user(user_id):
     """Delete a user (Admin only)"""
     try:
@@ -886,9 +984,10 @@ def admin_delete_user(user_id):
 
     except Exception as e:
         print(f"Delete user error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to delete user'}), 500
 
 @app.route('/api/admin/bookings', methods=['GET'])
+@require_admin
 def admin_get_bookings():
     """Get all bookings (Admin only)"""
     try:
@@ -919,7 +1018,7 @@ def admin_get_bookings():
 
     except Exception as e:
         print(f"Get bookings error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        return jsonify({'success': False, 'message': 'Unable to load bookings'}), 500
 
 # ========================================
 # HEALTH CHECK
@@ -1041,7 +1140,7 @@ def analytics_export_csv():
         try:
             cursor.execute("SELECT flight_id, flight_name, source, destination, departure_time, arrival_time, price, total_seats, available_seats FROM flights")
             for row in cursor.fetchall():
-                writer.writerow(row)
+                writer.writerow([_safe_csv_cell(v) for v in row])
         finally:
             cursor.close()
             connection.close()
@@ -1088,10 +1187,10 @@ if __name__ == '__main__':
     print("Open your browser at: http://localhost:5000")
     print("========================================\n")
     
-    # Run Flask app
+    # Run Flask app (debug disabled by default for security!)
     app.run(
-        host='0.0.0.0',
-        port=5000,
-        debug=True,
+        host=os.environ.get('HOST', '127.0.0.1'),
+        port=int(os.environ.get('PORT', '5000')),
+        debug=os.environ.get('FLASK_DEBUG', 'false').lower() == 'true',
         threaded=True
     )

@@ -84,6 +84,7 @@
 
     <script src="data-engine.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script>
         let currentMatches = [];
         const d = new Date(); d.setDate(d.getDate() + 7);
@@ -147,23 +148,23 @@
             document.getElementById('flightsList').innerHTML = list.map(f => `
                 <article class="flight-card">
                     <div class="fc-left">
-                        <h3>${f.flight_name} <span class="pill-badge sky">${f.aircraftShort}</span></h3>
-                        <div class="fc-airline">${f.airline} · ${f.aircraftName} · ${f.onTimePct}% on-time</div>
+                        <h3>${escapeHTML(f.flight_name)} <span class="pill-badge sky">${escapeHTML(f.aircraftShort)}</span></h3>
+                        <div class="fc-airline">${escapeHTML(f.airline)} · ${escapeHTML(f.aircraftName)} · ${Number(f.onTimePct)}% on-time</div>
                         <div class="fc-badges">
-                            <span class="pill-badge ${f.valueZScore <= -0.5 ? 'emerald' : f.valueZScore >= 0.8 ? 'danger' : 'gold'}">${f.valueTag} (${f.valueZScore > 0 ? '+' : ''}${f.valueZScore}σ)</span>
-                            <span class="pill-badge">${f.co2Kg} kg CO₂</span>
-                            <span class="pill-badge info">${f.available_seats} seats open</span>
+                            <span class="pill-badge ${f.valueZScore <= -0.5 ? 'emerald' : f.valueZScore >= 0.8 ? 'danger' : 'gold'}">${escapeHTML(f.valueTag)} (${f.valueZScore > 0 ? '+' : ''}${Number(f.valueZScore)}σ)</span>
+                            <span class="pill-badge">${Number(f.co2Kg)} kg CO₂</span>
+                            <span class="pill-badge info">${Number(f.available_seats)} seats open</span>
                         </div>
                     </div>
                     <div class="fc-timeline">
-                        <div class="fc-time-col"><div class="t">${f.departureLabel}</div><div class="c">${f.sourceCode}</div></div>
-                        <div class="fc-arc"><span>${f.duration}</span><div class="fc-arc-line"></div><span>${f.distanceKm} km</span></div>
-                        <div class="fc-time-col"><div class="t">${f.arrivalLabel}</div><div class="c">${f.destCode}</div></div>
+                        <div class="fc-time-col"><div class="t">${escapeHTML(f.departureLabel)}</div><div class="c">${escapeHTML(f.sourceCode)}</div></div>
+                        <div class="fc-arc"><span>${escapeHTML(f.duration)}</span><div class="fc-arc-line"></div><span>${Number(f.distanceKm)} km</span></div>
+                        <div class="fc-time-col"><div class="t">${escapeHTML(f.arrivalLabel)}</div><div class="c">${escapeHTML(f.destCode)}</div></div>
                     </div>
                     <div class="fc-right">
                         <div class="fc-price">${SkyData.formatINR(f.price)}</div>
-                        <div class="fc-sub">Economy base · ${f.aircraftEngines} engines</div>
-                        <button class="btn-cream btn-sm" onclick='bookFlight(${JSON.stringify({ flightId: f.flight_id, flightName: f.flight_name, passengers: pax })})'>Select Seat on ${f.aircraftShort} →</button>
+                        <div class="fc-sub">Economy base · ${Number(f.aircraftEngines)} engines</div>
+                        <button class="btn-cream btn-sm" data-fid="${Number(f.flight_id)}" data-fname="${escapeHTML(f.flight_name)}" data-pax="${pax}" onclick="bookFlight({flightId:Number(this.dataset.fid),flightName:this.dataset.fname,passengers:Number(this.dataset.pax)})">Select Seat on ${escapeHTML(f.aircraftShort)} →</button>
                     </div>
                 </article>`).join('');
         }

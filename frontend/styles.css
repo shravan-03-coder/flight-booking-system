@@ -155,7 +155,7 @@ body[data-sky-theme="night"] {
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--bg-deep); max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; background: var(--bg-deep); max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
 
 body {
     font-family: var(--font-sans);
@@ -166,7 +166,7 @@ body {
     min-height: 100vh;
     min-height: 100dvh;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     position: relative;
@@ -1201,3 +1201,208 @@ input[type="range"] { padding: 0; height: 6px; border-radius: 999px; background:
 .mobile-sky-row .sky-switcher-pills { padding: 3px; }
 .mobile-sky-row .sky-pill { padding: 0.32rem 0.65rem; font-size: 0.72rem; }
 .mobile-menu { background: var(--hud-bg); top: calc(58px + env(safe-area-inset-top)); max-height: calc(100dvh - 60px); }
+
+/* ============================================================================
+   SKYBOOK ATELIER — SIGNATURE MOTION, SPOTLIGHT, MARQUEE & HOLOGRAPHIC FOIL
+   All animations strictly compositor-friendly (transform, opacity, clip-path)
+   ============================================================================ */
+
+/* Smooth opacity-only page enter (never keep a transform on body so position: fixed stays viewport-pinned!) */
+body.motion-ready { animation: pageEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+body.page-exiting { opacity: 0; transition: opacity 0.16s ease; }
+
+@keyframes pageEnter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Visible accessible keyboard focus ring */
+:focus-visible {
+    outline: 2px solid var(--sky-bright);
+    outline-offset: 2px;
+}
+
+/* Scrolled glass navbar deepening */
+.navbar.scrolled {
+    box-shadow: 0 12px 36px rgba(2, 10, 22, 0.42);
+    border-bottom-color: var(--sky-border);
+}
+
+/* Horizon Altitude Scroll Progress Rail */
+.sky-progress-rail {
+    position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 5000;
+    pointer-events: none; background: rgba(255, 255, 255, 0.06);
+}
+.sky-progress-fill {
+    height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--sky) 0%, var(--gold) 68%, #ffffff 100%);
+    box-shadow: 0 0 12px var(--sky);
+    will-change: transform;
+}
+.sky-progress-plane {
+    position: absolute; top: 50%; left: -7px; font-size: 11px; color: var(--gold);
+    text-shadow: 0 0 10px var(--gold), 0 0 18px var(--sky);
+    opacity: 0; pointer-events: none; will-change: transform, opacity;
+    transition: opacity 0.2s ease;
+}
+
+/* Hero Stagger Choreography (starts fast, crisp arrival <= 0.7s) */
+.spatial-hero-overlay > * {
+    animation: heroLift 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.spatial-hero-overlay > *:nth-child(1) { animation-delay: 0.04s; }
+.spatial-hero-overlay > *:nth-child(2) { animation-delay: 0.12s; }
+.spatial-hero-overlay > *:nth-child(3) { animation-delay: 0.22s; }
+.hero-cabin-dock > * {
+    animation: heroLift 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-cabin-dock > *:nth-child(1) { animation-delay: 0.26s; }
+.hero-cabin-dock > *:nth-child(2) { animation-delay: 0.34s; }
+.hero-cabin-dock > *:nth-child(3) { animation-delay: 0.42s; }
+
+@keyframes heroLift {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Live Aviation Route Telemetry Marquee Ribbon */
+.telemetry-ribbon {
+    width: 100%; overflow: hidden; position: relative;
+    background: var(--hud-bg);
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
+    padding: 0.62rem 0;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.telemetry-track {
+    display: flex; align-items: center; gap: 2.2rem; width: max-content;
+    animation: telemetryScroll 38s linear infinite;
+    will-change: transform;
+}
+.telemetry-ribbon:hover .telemetry-track { animation-play-state: paused; }
+.telemetry-item {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    font-size: 0.78rem; color: var(--text-muted); white-space: nowrap;
+}
+.telemetry-item strong { color: #fff; font-size: 0.76rem; }
+.telemetry-ac {
+    font-family: var(--font-mono); font-size: 0.66rem; padding: 2px 7px; border-radius: 999px;
+    color: var(--sky-bright); background: var(--sky-soft); border: 1px solid var(--sky-border);
+}
+.telemetry-alt { font-family: var(--font-mono); font-size: 0.66rem; color: var(--gold); }
+.telemetry-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    animation: radarPulse 2.2s ease-in-out infinite;
+}
+@keyframes telemetryScroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes radarPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.55; }
+}
+
+/* Scroll-triggered reveal animations */
+.reveal-item {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+}
+.reveal-item.is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* Dynamic 3D Specular Glass Tilt & Cursor Spotlight */
+.fleet-card, .cabin-card, .stat-tile, .flight-card, .feature-card {
+    position: relative; overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease, background 0.28s ease;
+}
+.fleet-card::after, .cabin-card::after, .stat-tile::after, .flight-card::after, .feature-card::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(180, 222, 255, 0.16), transparent 65%);
+    transition: opacity 0.26s ease;
+}
+body[data-sky-theme="sunset"] .fleet-card::after,
+body[data-sky-theme="sunset"] .cabin-card::after,
+body[data-sky-theme="sunset"] .stat-tile::after,
+body[data-sky-theme="sunset"] .flight-card::after,
+body[data-sky-theme="sunset"] .feature-card::after {
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 206, 152, 0.18), transparent 65%);
+}
+.fleet-card.is-tilting, .cabin-card.is-tilting, .stat-tile.is-tilting, .flight-card.is-tilting, .feature-card.is-tilting {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
+    border-color: var(--sky-border);
+    box-shadow: 0 20px 46px rgba(2, 12, 28, 0.45);
+}
+.fleet-card.is-tilting::after, .cabin-card.is-tilting::after, .stat-tile.is-tilting::after, .flight-card.is-tilting::after, .feature-card.is-tilting::after {
+    opacity: 1;
+}
+
+/* Luminous Sheen Sweep on Primary CTA Buttons */
+.btn-cream, .btn-sky, .btn-emerald {
+    position: relative; overflow: hidden; isolation: isolate;
+}
+.btn-cream::before, .btn-sky::before, .btn-emerald::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.36) 50%, transparent 78%);
+    transform: translateX(-120%);
+    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-cream:hover::before, .btn-sky:hover::before, .btn-emerald:hover::before {
+    transform: translateX(120%);
+}
+button:active, .btn-cream:active, .btn-sky:active, .btn-emerald:active, .btn-glass:active {
+    transform: scale(0.97) !important;
+}
+
+/* Tactile Holographic Foil Boarding Pass */
+.boarding-pass {
+    position: relative;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+.boarding-pass::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(118deg, transparent 25%, rgba(255, 238, 194, 0.28) 46%, rgba(168, 220, 255, 0.22) 54%, transparent 74%);
+    transform: translateX(-110%);
+    animation: foilShimmer 6.5s ease-in-out infinite;
+    mix-blend-mode: overlay;
+}
+@keyframes foilShimmer {
+    0%, 15% { transform: translateX(-110%); }
+    52%, 100% { transform: translateX(120%); }
+}
+
+/* Logo gentle hover lift */
+.navbar-logo .logo-icon {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+}
+.navbar-logo:hover .logo-icon {
+    transform: rotate(-10deg) scale(1.08);
+    box-shadow: 0 0 28px var(--sky);
+}
+
+/* Respect reduced motion across ALL Atelier animations */
+@media (prefers-reduced-motion: reduce) {
+    body.motion-ready,
+    .spatial-hero-overlay > *,
+    .hero-cabin-dock > *,
+    .telemetry-track,
+    .telemetry-dot,
+    .boarding-pass::after {
+        animation: none !important;
+    }
+    .reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .sky-progress-plane { display: none; }
+}

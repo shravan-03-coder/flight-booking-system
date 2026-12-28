@@ -4,7 +4,39 @@
    ============================================================================ */
 
 const ADMIN_EMAIL = 'admin123@gmail.com';
-const ADMIN_PASS = 'admin123';
+const ADMIN_PASS_HASH = 'ea1ad392a6578b072215d26e61da2d8d627e1a9d6e2e83e8ce1552d7b0033a7e';
+const DEMO_PASS_HASH = 'f7fdeaaa6093edb0e9d0b54db2ae89dd9e8b3a1cd97d7057ff116502ddbc9859';
+
+/* XSS-safe HTML escaper for all dynamic DOM output */
+function escapeHTML(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+window.escapeHTML = escapeHTML;
+
+/* Salted SHA-256 password hashing (never store raw plaintext in localStorage!) */
+async function hashPassword(raw) {
+    const input = 'skybook-v1:' + String(raw || '');
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Fallback deterministic non-plaintext digest for non-secure http:// contexts
+    let h1 = 0xdeadbeef ^ input.length, h2 = 0x41c6ce57 ^ input.length;
+    for (let i = 0, ch; i < input.length; i++) {
+        ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+window.hashPassword = hashPassword;
 
 /* Global Sky Mood Theme Sync (Day / Sunset / Night across ALL pages & backgrounds!) */
 const SKY_THEME_KEY = 'skybook_sky_mood';
@@ -63,7 +95,7 @@ function setupCityAutocomplete(inputId, dropdownId) {
         matches.slice(0, 10).forEach(city => {
             const li = document.createElement('li');
             const code = window.SkyData ? SkyData.getCityCode(city) : city.slice(0, 3).toUpperCase();
-            li.innerHTML = `<span>${city}</span><span class="code">${code}</span>`;
+            li.innerHTML = `<span>${escapeHTML(city)}</span><span class="code">${escapeHTML(code)}</span>`;
             li.addEventListener('mousedown', function (e) {
                 e.preventDefault();
                 input.value = city;
@@ -120,7 +152,7 @@ function syncMobileMenu() {
     if (admin) links.push({ href: 'admin.html', label: '★ Admin Console' });
 
     const userHtml = cur
-        ? `<div class="mobile-user-chip${admin ? ' admin-badge' : ''}">${admin ? `★ ${cur.name} (Admin)` : cur.name}</div>`
+        ? `<div class="mobile-user-chip${admin ? ' admin-badge' : ''}">${admin ? `★ ${escapeHTML(cur.name)} (Admin)` : escapeHTML(cur.name)}</div>`
         : '';
     const navHtml = links.map(l =>
         `<a href="${l.href}" class="mobile-link${page === l.href ? ' active' : ''}">${l.label}</a>`
@@ -174,20 +206,41 @@ document.addEventListener('click', function (event) {
     }
 });
 
-// Ensure ONLY admin123@gmail.com exists as Admin (removes legacy admin@gmail.com)
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    const mobileMenu = document.getElementById('mobileMenu');
+    const hamburger = document.querySelector('.hamburger');
+    if (mobileMenu && mobileMenu.classList.contains('active')) {
+        mobileMenu.classList.remove('active');
+        hamburger?.classList.remove('active');
+    }
+    const pov = document.getElementById('povModal');
+    if (pov && pov.classList.contains('open') && typeof window.closePOV === 'function') {
+        window.closePOV();
+    }
+    const forgot = document.getElementById('forgotPasswordModal');
+    if (forgot && forgot.style.display === 'flex') forgot.style.display = 'none';
+});
+
+// Ensure demo accounts use salted SHA-256 hashes (migrates legacy plaintext passwords)
 function ensureDemoAccounts() {
     try {
         let users = JSON.parse(localStorage.getItem('users') || '[]');
         users = users.filter(u => u.email !== 'admin@gmail.com');
         const adminIdx = users.findIndex(u => u.email === ADMIN_EMAIL);
         if (adminIdx === -1) {
-            users.push({ id: 1001, name: 'Fleet Admin', email: ADMIN_EMAIL, password: ADMIN_PASS, role: 'admin' });
+            users.push({ id: 1001, name: 'Fleet Admin', email: ADMIN_EMAIL, passwordHash: ADMIN_PASS_HASH, role: 'admin' });
         } else {
-            users[adminIdx].password = ADMIN_PASS;
+            users[adminIdx].passwordHash = ADMIN_PASS_HASH;
+            delete users[adminIdx].password;
             users[adminIdx].role = 'admin';
         }
-        if (!users.find(u => u.email === 'demo@skybook.com')) {
-            users.push({ id: 1002, name: 'Aarav Mehta', email: 'demo@skybook.com', password: 'demo123', role: 'traveler' });
+        const demoIdx = users.findIndex(u => u.email === 'demo@skybook.com');
+        if (demoIdx === -1) {
+            users.push({ id: 1002, name: 'Aarav Mehta', email: 'demo@skybook.com', passwordHash: DEMO_PASS_HASH, role: 'traveler' });
+        } else if (users[demoIdx].password) {
+            users[demoIdx].passwordHash = DEMO_PASS_HASH;
+            delete users[demoIdx].password;
         }
         localStorage.setItem('users', JSON.stringify(users));
 

@@ -92,6 +92,7 @@
 
     <script src="data-engine.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script>
         function switchTab(tab, btn) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -111,14 +112,15 @@
             }
         }
 
-        document.getElementById('loginForm').addEventListener('submit', e => {
+        document.getElementById('loginForm').addEventListener('submit', async e => {
             e.preventDefault();
             const email = document.getElementById('loginEmail').value.trim().toLowerCase();
             const password = document.getElementById('loginPassword').value;
+            const passHash = await hashPassword(password);
 
-            // Strict single-admin credential check: admin123@gmail.com / admin123
+            // Strict admin credential hash check (demo client mode; production uses Flask session DB)
             if (email === ADMIN_EMAIL) {
-                if (password === ADMIN_PASS) {
+                if (passHash === ADMIN_PASS_HASH) {
                     localStorage.setItem('currentUser', JSON.stringify({
                         id: 1001, name: 'Fleet Admin', email: ADMIN_EMAIL, isAdminVerified: true
                     }));
@@ -131,8 +133,12 @@
             }
 
             const users = JSON.parse(localStorage.getItem('users') || '[]');
-            const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+            const user = users.find(u =>
+                u.email.toLowerCase() === email &&
+                ((u.passwordHash && u.passwordHash === passHash) || (u.password && u.password === password))
+            );
             if (user) {
+                if (user.password) { user.passwordHash = passHash; delete user.password; localStorage.setItem('users', JSON.stringify(users)); }
                 localStorage.setItem('currentUser', JSON.stringify({
                     id: user.id, name: user.name, email: user.email, isAdminVerified: false
                 }));
@@ -143,12 +149,16 @@
             }
         });
 
-        document.getElementById('registerForm').addEventListener('submit', e => {
+        document.getElementById('registerForm').addEventListener('submit', async e => {
             e.preventDefault();
             const name = document.getElementById('registerName').value.trim();
             const email = document.getElementById('registerEmail').value.trim().toLowerCase();
             const password = document.getElementById('registerPassword').value;
             const confirm = document.getElementById('registerConfirmPassword').value;
+            if (!validateEmail(email)) {
+                document.getElementById('registerEmailError').textContent = 'Please enter a valid email address';
+                return;
+            }
             if (email === ADMIN_EMAIL) {
                 document.getElementById('registerEmailError').textContent = 'This email is reserved for system admin';
                 return;
@@ -162,7 +172,8 @@
                 document.getElementById('registerEmailError').textContent = 'Email already registered';
                 return;
             }
-            users.push({ id: Date.now(), name, email, password, role: 'traveler' });
+            const passwordHash = await hashPassword(password);
+            users.push({ id: Date.now(), name, email, passwordHash, role: 'traveler' });
             localStorage.setItem('users', JSON.stringify(users));
             showMessage('Account created! Please sign in.', 'success');
             document.getElementById('loginEmail').value = email;
@@ -173,7 +184,7 @@
             const m = document.getElementById('forgotPasswordModal');
             m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
         }
-        document.getElementById('forgotPasswordForm').addEventListener('submit', e => {
+        document.getElementById('forgotPasswordForm').addEventListener('submit', async e => {
             e.preventDefault();
             const email = document.getElementById('resetEmail').value.trim().toLowerCase();
             if (email === ADMIN_EMAIL) {
@@ -184,7 +195,8 @@
             const users = JSON.parse(localStorage.getItem('users') || '[]');
             const idx = users.findIndex(u => u.email.toLowerCase() === email);
             if (idx === -1) { document.getElementById('resetEmailError').textContent = 'Email not found'; return; }
-            users[idx].password = np;
+            users[idx].passwordHash = await hashPassword(np);
+            delete users[idx].password;
             localStorage.setItem('users', JSON.stringify(users));
             toggleForgotPasswordModal();
             showMessage('Password updated!', 'success');

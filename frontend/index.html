@@ -92,7 +92,12 @@
         </div>
     </section>
 
-    <section class="stats-strip stats-strip-hero">
+    <!-- Live Aviation Route Telemetry Marquee -->
+    <div class="telemetry-ribbon" aria-label="Live active flight routes">
+        <div class="telemetry-track" id="flightTelemetryTrack"></div>
+    </div>
+
+    <section class="stats-strip stats-strip-hero" style="margin-top:1.4rem;">
         <div class="stat-tile"><span class="stat-label">Active Routes</span><div class="stat-val" id="stRoutes">48</div><span class="stat-delta">India &amp; Global hubs</span></div>
         <div class="stat-tile"><span class="stat-label">Aircraft Families</span><div class="stat-val">4</div><span class="stat-delta">A320 · 737 · 787 · A380</span></div>
         <div class="stat-tile"><span class="stat-label">Cabin Classes</span><div class="stat-val">3</div><span class="stat-delta">Economy · Business · Suite</span></div>
@@ -134,6 +139,7 @@
     <script src="data-engine.js"></script>
     <script src="spatial-cabin.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script>
         window.addEventListener('load', () => {
             const flights = SkyData.getAllFlights();

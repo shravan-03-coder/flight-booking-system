@@ -212,6 +212,7 @@
     <script src="data-engine.js"></script>
     <script src="spatial-cabin.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script>
         let activeFlight = null, activeAircraftId = 'a320neo', currentSky = 'day';
         let cabinSeats = [], selectedSeats = [], passengerCount = 1, focusedSeat = null;
@@ -449,10 +450,10 @@
                     <div class="passenger-form">
                         <h3><span>Passenger ${i}</span><span class="pill-badge gold">${tag}</span></h3>
                         <div class="form-row">
-                            <div class="form-group"><label for="passengerName${i}">Full Name</label><input type="text" id="passengerName${i}" value="${prev[i-1].name}" placeholder="e.g., Aarav Mehta" required></div>
-                            <div class="form-group"><label for="passengerEmail${i}">Email</label><input type="email" id="passengerEmail${i}" value="${prev[i-1].email}" placeholder="traveler@email.com" required></div>
+                            <div class="form-group"><label for="passengerName${i}">Full Name</label><input type="text" id="passengerName${i}" value="${escapeHTML(prev[i-1].name)}" placeholder="e.g., Aarav Mehta" required></div>
+                            <div class="form-group"><label for="passengerEmail${i}">Email</label><input type="email" id="passengerEmail${i}" value="${escapeHTML(prev[i-1].email)}" placeholder="traveler@email.com" required></div>
                         </div>
-                        <div class="form-group" style="margin-bottom:0;"><label for="passengerPhone${i}">Mobile Number</label><input type="tel" id="passengerPhone${i}" value="${prev[i-1].phone}" placeholder="+91 98765 43210" required></div>
+                        <div class="form-group" style="margin-bottom:0;"><label for="passengerPhone${i}">Mobile Number</label><input type="tel" id="passengerPhone${i}" value="${escapeHTML(prev[i-1].phone)}" placeholder="+91 98765 43210" required></div>
                     </div>`;
             }
         }

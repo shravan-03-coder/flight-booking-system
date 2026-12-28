@@ -254,6 +254,7 @@ print(df.groupby("aircraftName")["est_revenue"].sum().sort_values(ascending=Fals
 
     <script src="data-engine.js"></script>
     <script src="script.js"></script>
+    <script src="motion.js"></script>
     <script>
         const ALL_FLIGHTS = SkyData.getAllFlights();
         const ADMIN_MODE = () => isAdmin();
@@ -567,7 +568,7 @@ print(df.groupby("aircraftName")["est_revenue"].sum().sort_values(ascending=Fals
         function renderDataset(q) {
             const f = (q || '').toLowerCase();
             document.getElementById('datasetTbody').innerHTML = ALL_FLIGHTS.filter(x => !f || `${x.flight_name} ${x.aircraftName} ${x.airline} ${x.source} ${x.destination}`.toLowerCase().includes(f)).map(x => `
-                <tr><td><strong>${x.flight_name}</strong></td><td>${x.aircraftShort}</td><td>${x.airline}</td><td>${x.sourceCode}→${x.destCode}</td><td class="mono">${x.distanceKm}</td><td class="mono">${SkyData.formatINR(x.price)}</td><td class="mono">₹${x.pricePerKm.toFixed(2)}</td><td class="mono">${x.loadFactor}%</td><td class="mono">${x.co2Kg}</td></tr>
+                <tr><td><strong>${escapeHTML(x.flight_name)}</strong></td><td>${escapeHTML(x.aircraftShort)}</td><td>${escapeHTML(x.airline)}</td><td>${escapeHTML(x.sourceCode)}→${escapeHTML(x.destCode)}</td><td class="mono">${Number(x.distanceKm)}</td><td class="mono">${SkyData.formatINR(x.price)}</td><td class="mono">₹${Number(x.pricePerKm).toFixed(2)}</td><td class="mono">${Number(x.loadFactor)}%</td><td class="mono">${Number(x.co2Kg)}</td></tr>
             `).join('');
         }
         document.getElementById('dsFilter').addEventListener('input', e => renderDataset(e.target.value));
